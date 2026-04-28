@@ -28,6 +28,13 @@ else
     app.UseHsts();
 }
 
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();    
+    await DataSeeder.SeedAsync(dbContext);
+
+}
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
