@@ -57,9 +57,6 @@ namespace ExpressVoitures.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
-                    b.Property<DateOnly?>("SaleAvailabilityDate")
-                        .HasColumnType("date");
-
                     b.HasKey("VehicleFileID");
 
                     b.ToTable("Listings");
@@ -150,6 +147,9 @@ namespace ExpressVoitures.Data.Migrations
                     b.Property<string>("RepairDetails")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly?>("SaleAvailabilityDate")
+                        .HasColumnType("date");
 
                     b.Property<DateOnly?>("SaleDate")
                         .HasColumnType("date");

@@ -29,11 +29,6 @@ namespace ExpressVoitures.Models
         public string? PhotoUrl { get; set; }
 
         /// <summary>
-        /// Date de disponibilité de vente du véhicule.
-        /// </summary>
-        public DateOnly? SaleAvailabilityDate { get; set; }
-
-        /// <summary>
         /// Indique si l'annonce est actuellement disponible.
         /// </summary>
         public bool IsAvailable { get; set; } = true;

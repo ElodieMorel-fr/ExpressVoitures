@@ -34,10 +34,16 @@ namespace ExpressVoitures.Models
         public decimal? RepairCost { get; set; }
 
         /// <summary>
+        /// Date de disponibilité de vente du véhicule.
+        /// </summary>
+        public DateOnly? SaleAvailabilityDate { get; set; }
+
+        /// <summary>
         /// Date de vente du véhicule.
         /// </summary>
         public DateOnly? SaleDate { get; set; }
 
+        
         /// <summary>
         /// Identifiant du véhicule associé au dossier (code VIN).
         /// </summary>
