@@ -1,4 +1,4 @@
-namespace ExpressVoitures.Models
+namespace ExpressVoitures.Models.ViewModels
 {
     public class ErrorViewModel
     {

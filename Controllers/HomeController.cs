@@ -1,4 +1,4 @@
-using ExpressVoitures.Models;
+using ExpressVoitures.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
