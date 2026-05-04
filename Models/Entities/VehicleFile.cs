@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ExpressVoitures.Models
+namespace ExpressVoitures.Models.Entities
 {   
     /// <summary>
     /// Représente un dossier pour un véhicule.

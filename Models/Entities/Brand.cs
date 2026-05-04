@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ExpressVoitures.Models
+namespace ExpressVoitures.Models.Entities
 {
     /// <summary>
     /// Représente une marque de véhicule.

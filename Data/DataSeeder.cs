@@ -1,4 +1,4 @@
-﻿using ExpressVoitures.Models;
+﻿using ExpressVoitures.Models.Entities;
 
 namespace ExpressVoitures.Data
 {

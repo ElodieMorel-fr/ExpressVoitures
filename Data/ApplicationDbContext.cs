@@ -1,4 +1,4 @@
-﻿using ExpressVoitures.Models;
+﻿using ExpressVoitures.Models.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 

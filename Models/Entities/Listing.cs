@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ExpressVoitures.Models
+namespace ExpressVoitures.Models.Entities
 {
     /// <summary>
     /// Représente une annonce de véhicule
