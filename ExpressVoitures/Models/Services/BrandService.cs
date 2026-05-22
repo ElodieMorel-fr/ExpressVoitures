@@ -23,5 +23,18 @@ namespace ExpressVoitures.Models.Services
             return brand;
         }
 
+        public async Task<Brand> UpdateAsync(Brand brand)
+        {   
+            var brandToUpdate = await _unitOfWork.BrandRepository.GetByIDAsync(brand.BrandID);
+            if (brandToUpdate == null)
+                throw new InvalidOperationException("Cette marque n'existe pas en base donc elle n'est pas modifiable!");
+
+            brandToUpdate.BrandName = brand.BrandName;
+            _unitOfWork.BrandRepository.Update(brandToUpdate);
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return brandToUpdate;         
+        }
     }
 }
