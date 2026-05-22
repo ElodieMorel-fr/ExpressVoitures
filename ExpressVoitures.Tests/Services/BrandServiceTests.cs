@@ -7,6 +7,7 @@ namespace ExpressVoitures.Tests.Services
 {
     public class BrandServiceTests
     {
+        #region Création
         [Fact]
         public async Task CreateAsync_ReturnBrand_WhenBrandNameDoesNotExist()
         {
@@ -17,7 +18,7 @@ namespace ExpressVoitures.Tests.Services
                 new() { BrandID = 1, BrandName = "Peugeot" },
                 new() { BrandID = 2, BrandName = "Citroën" }
             };
-          
+
             int initialBrandCount = brands.Count;
 
             var brandRepository = new Mock<IBrandRepository>();
@@ -31,7 +32,7 @@ namespace ExpressVoitures.Tests.Services
 
             //Act
             var newBrand = await service.CreateAsync(brandToCreated);
-            
+
             //Assert
             Assert.NotNull(newBrand);
             Assert.IsType<Brand>(newBrand);
@@ -67,12 +68,46 @@ namespace ExpressVoitures.Tests.Services
             {
                 exceptionBrandAlreadyExists = ex;
             }
-            
+
             //Assert
             Assert.NotNull(exceptionBrandAlreadyExists);
             brandRepository.Verify(uow => uow.AddAsync(It.IsAny<Brand>()), Times.Never);
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
         }
+
+        [Fact]
+        public async Task CreateAsync_ThrowException_WhenBrandIsNull()
+        {
+            //Arrange
+            Brand? brandToCreate = null;
+            var repository = new Mock<IBrandRepository>();
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.BrandRepository).Returns(repository.Object);
+
+            var service = new BrandService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.CreateAsync(brandToCreate!);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.ExistsByNameAsync(It.IsAny<string>()), Times.Never);
+            repository.Verify(repo => repo.AddAsync(It.IsAny<Brand>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+        #endregion
+
+        #region Modification        
 
         [Fact]
         public async Task UpdateAsync_ReturnBrand_WhenBrandExists()
@@ -166,6 +201,8 @@ namespace ExpressVoitures.Tests.Services
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
 
         }
+
+        #endregion
 
 
     }
