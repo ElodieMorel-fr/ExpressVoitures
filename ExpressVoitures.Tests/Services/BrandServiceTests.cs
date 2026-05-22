@@ -8,7 +8,7 @@ namespace ExpressVoitures.Tests.Services
     public class BrandServiceTests
     {
         [Fact]
-        public async Task CreateAsync_ReturnBrand_WhenBrandNameNoExists()
+        public async Task CreateAsync_ReturnBrand_WhenBrandNameDoesNotExist()
         {
             //Arrange            
             var brandToCreated = new Brand() { BrandName = "Renault" };
@@ -43,7 +43,7 @@ namespace ExpressVoitures.Tests.Services
         }
 
         [Fact]
-        public async Task CreateAsync_ReturnException_WhenBrandNameAlreadyExists()
+        public async Task CreateAsync_ThrowException_WhenBrandNameAlreadyExists()
         {
             //Arrange            
             var brandToCreated = new Brand() { BrandName = "Renault" };
@@ -75,7 +75,7 @@ namespace ExpressVoitures.Tests.Services
         }
 
         [Fact]
-        public async Task UpdateAsync_ReturnBrand_WhenBrandExist()
+        public async Task UpdateAsync_ReturnBrand_WhenBrandExists()
         {
             //Arrange
             var existingBrand = new Brand() { BrandID = 1, BrandName = "Reno" };
@@ -106,7 +106,7 @@ namespace ExpressVoitures.Tests.Services
 
 
         [Fact]
-        public async Task UpdateAsync_ThrowException_WhenBrandNotExist()
+        public async Task UpdateAsync_ThrowException_WhenBrandDoesNotExist()
         {
             //Arrange
             var brandToUpdate = new Brand() { BrandID = 5, BrandName = "Renault" };
