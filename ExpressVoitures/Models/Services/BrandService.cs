@@ -21,7 +21,7 @@ namespace ExpressVoitures.Models.Services
             await _unitOfWork.SaveChangesAsync();
 
             return brand;
-        }
+        }       
 
         public async Task<Brand> UpdateAsync(Brand brand)
         {   
@@ -35,6 +35,18 @@ namespace ExpressVoitures.Models.Services
             await _unitOfWork.SaveChangesAsync();
 
             return brandToUpdate;         
+        }
+
+        public async Task<bool> DeleteAsync(Brand brand)
+        {
+            var brandToDelete = await _unitOfWork.BrandRepository.GetByIDAsync(brand.BrandID);
+            if (brandToDelete == null)
+                return false;
+
+            _unitOfWork.BrandRepository.Remove(brandToDelete);
+            await _unitOfWork.SaveChangesAsync();
+
+            return true;
         }
     }
 }

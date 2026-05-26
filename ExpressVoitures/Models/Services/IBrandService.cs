@@ -17,5 +17,13 @@ namespace ExpressVoitures.Models.Services
         /// <param name="brand">Marque à modifier</param>
         /// <returns>Task représentant l'opération asynchrone dont le résulat contient la marque modifiée</returns>
         Task<Brand> UpdateAsync(Brand brand);
+
+        /// <summary>
+        /// Supprime en base une marque, de manière asynchrone
+        /// </summary>
+        /// <param name="brand">Marque à supprimer</param>
+        /// <returns>Task représentant l'opération asynchrone dont le résultat contient true si la suppression a réussi
+        /// et false dans le cas contraire</returns>
+        Task<bool> DeleteAsync(Brand brand);
     }
 }
