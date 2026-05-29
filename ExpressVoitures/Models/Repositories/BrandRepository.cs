@@ -15,5 +15,9 @@ namespace ExpressVoitures.Models.Repositories
             return await _dbContext.Brands.AnyAsync(b => b.BrandName.ToUpper() == name.ToUpper());
         }
 
+        public async Task<Brand?> GetByNameAsync(string name)
+        {
+            return await _dbContext.Brands.SingleOrDefaultAsync(b => b.BrandName.ToUpper() == name.ToUpper());
+        }
     }
 }
