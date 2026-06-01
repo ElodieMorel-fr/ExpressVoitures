@@ -15,6 +15,9 @@ namespace ExpressVoitures.Models.Services
 
         public async Task<Model> CreateAsync(Model model)
         {
+            if (model == null)
+                throw new InvalidOperationException("Impossible de créer un modèle null!");
+
             //Gestion de la marque
             var brand = await _unitOfWork.BrandRepository.GetByIDAsync(model.BrandID) ?? await _unitOfWork.BrandRepository.GetByNameAsync(model.Brand.BrandName);           
             //-> Création
@@ -41,5 +44,28 @@ namespace ExpressVoitures.Models.Services
             return model;
 
         }
+
+        public async Task<Model> UpdateAsync(Model model)
+        {
+            if(model == null)
+                throw new InvalidOperationException("Impossible de modifier un modèle null!");
+
+            //Vérification que le modèle existe bien en base
+            var existingModel = await _unitOfWork.ModelRepository.GetByIDAsync(model.ModelID);
+            if(existingModel == null)                
+                throw new InvalidOperationException("Ce modèle n'existe pas en base donc il n'est pas modifiable!");
+            
+            //Si le nom du modèle ou la marque est à modifier            
+            if (model.ModelName.ToUpper() != existingModel.ModelName.ToUpper() || model.BrandID != existingModel.BrandID)
+            {
+                if(await _unitOfWork.ModelRepository.ExistsByNameForBrandAsync(model.ModelName, model.BrandID))
+                    throw new InvalidOperationException($"Le nom du modèle {model.ModelName} existe déjà pour la marque {model.Brand?.BrandName}" );
+            }
+            
+            _unitOfWork.ModelRepository.Update(model);
+            await _unitOfWork.SaveChangesAsync();
+
+            return model;
+            }
     }
 }
