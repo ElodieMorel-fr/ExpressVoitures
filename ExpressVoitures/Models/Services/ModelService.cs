@@ -19,9 +19,9 @@ namespace ExpressVoitures.Models.Services
                 throw new InvalidOperationException("Impossible de créer un modèle null!");
 
             //Gestion de la marque
-            var brand = await _unitOfWork.BrandRepository.GetByIDAsync(model.BrandID) ?? await _unitOfWork.BrandRepository.GetByNameAsync(model.Brand.BrandName);           
+            var brand = await _unitOfWork.BrandRepository.GetByIDAsync(model.BrandID) ?? await _unitOfWork.BrandRepository.GetByNameAsync(model.Brand.BrandName);
             //-> Création
-            if(brand == null)
+            if (brand == null)
             {
                 await _unitOfWork.BrandRepository.AddAsync(model.Brand);
 
@@ -33,39 +33,66 @@ namespace ExpressVoitures.Models.Services
                 model.Brand = brand;
 
                 //On vérifie que le modèle n'existe pas déjà en base pour la marque
-                if(await _unitOfWork.ModelRepository.ExistsByNameForBrandAsync(model.ModelName, brand.BrandID))                
+                if (await _unitOfWork.ModelRepository.ExistsByNameForBrandAsync(model.ModelName, brand.BrandID))
                     throw new InvalidOperationException($"Le modèle {model.ModelName} existe déjà pour {model.Brand.BrandName}!");
             }
 
             //Insertion du modèle en base
             await _unitOfWork.ModelRepository.AddAsync(model);
             await _unitOfWork.SaveChangesAsync();
-            
+
             return model;
 
         }
 
         public async Task<Model> UpdateAsync(Model model)
         {
-            if(model == null)
+            if (model == null)
                 throw new InvalidOperationException("Impossible de modifier un modèle null!");
 
             //Vérification que le modèle existe bien en base
             var existingModel = await _unitOfWork.ModelRepository.GetByIDAsync(model.ModelID);
-            if(existingModel == null)                
+            if (existingModel == null)
                 throw new InvalidOperationException("Ce modèle n'existe pas en base donc il n'est pas modifiable!");
-            
+
             //Si le nom du modèle ou la marque est à modifier            
             if (model.ModelName.ToUpper() != existingModel.ModelName.ToUpper() || model.BrandID != existingModel.BrandID)
             {
-                if(await _unitOfWork.ModelRepository.ExistsByNameForBrandAsync(model.ModelName, model.BrandID))
-                    throw new InvalidOperationException($"Le nom du modèle {model.ModelName} existe déjà pour la marque {model.Brand?.BrandName}" );
+                if (await _unitOfWork.ModelRepository.ExistsByNameForBrandAsync(model.ModelName, model.BrandID))
+                    throw new InvalidOperationException($"Le nom du modèle {model.ModelName} existe déjà pour la marque {model.Brand?.BrandName}");
             }
-            
+
             _unitOfWork.ModelRepository.Update(model);
             await _unitOfWork.SaveChangesAsync();
 
             return model;
-            }
+        }
+
+        public async Task<bool> DeleteAsync(Model model)
+        {
+            if (model == null)
+                throw new InvalidOperationException("Impossible de supprimer un modèle null!");
+
+            var existingModel = await _unitOfWork.ModelRepository.GetByIDAsync(model.ModelID);
+            if (existingModel == null)
+                return false;
+
+            var modelsForBrand = await _unitOfWork.ModelRepository.GetByBrandIDAsync(model.BrandID);
+            if (!modelsForBrand.Any(m => m.ModelID != model.ModelID))
+            {
+                var brandToDelete = await _unitOfWork.BrandRepository.GetByIDAsync(model.BrandID);
+                if (brandToDelete != null)
+                    _unitOfWork.BrandRepository.Remove(brandToDelete);
+                else
+                    throw new InvalidOperationException("Ici brand ne devrait pas être null!");
+            }                
+
+            _unitOfWork.ModelRepository.Remove(model);
+            await _unitOfWork.SaveChangesAsync();
+
+
+            return true;
+        }
+
     }
 }

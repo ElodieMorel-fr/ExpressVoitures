@@ -17,5 +17,14 @@ namespace ExpressVoitures.Models.Services
         /// <param name="model">Modèle à modifier</param>
         /// <returns>Task représentant l'opération asynchrone dont le résulat contient le modèle modifiée</returns>
         Task<Model> UpdateAsync(Model model);
+
+
+        /// <summary>
+        /// Supprime en base un modèle, de manière asynchrone
+        /// </summary>
+        /// <param name="model">Modèle à supprimer</param>
+        /// <returns>Task représentant l'opération asynchrone dont le résultat contient true si la suppression a réussi
+        /// et false dans le cas contraire</returns>
+        Task<bool> DeleteAsync(Model model);
     }
 }

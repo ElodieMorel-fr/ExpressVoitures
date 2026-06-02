@@ -353,7 +353,121 @@ namespace ExpressVoitures.Tests.Services
             modelRepository.Verify(repo => repo.GetByIDAsync(models[4].ModelID), Times.Once);
             modelRepository.Verify(repo => repo.ExistsByNameForBrandAsync(models[4].ModelName, models[5].BrandID), Times.Once);
         }
-        
+
+        #endregion
+
+
+        #region Suppression
+        [Fact]
+        public async Task DeleteAsync_ThrowException_WhenModelIsNull()
+        {
+            //Arrange
+            Model? modelToDelete = null;
+            var modelRepository = new Mock<IModelRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            var service = new ModelService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                var result = await service.DeleteAsync(modelToDelete!);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;                
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            modelRepository.Verify(repo => repo.Remove(It.IsAny<Model>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnFalse_WhenModelDoesNotExist()
+        {
+            //Arrange
+            Model? modelToDelete = new Model() { ModelID = 1000, ModelName = "Inexistant Model", BrandID = 1 };
+
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(modelToDelete.ModelID)).ReturnsAsync((Model?)null);
+            
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            
+            var service = new ModelService(unitOfWork.Object);            
+
+            //Act
+            var result = await service.DeleteAsync(modelToDelete!);
+
+            //Assert
+            Assert.False(result);
+            modelRepository.Verify(repo => repo.Remove(modelToDelete), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnTrue_WhenModelExists()
+        {
+            //Arrange
+            var models = GetInitialModels();
+            var modelToDelete = new Model() { ModelID = models[1].ModelID, ModelName = models[1].ModelName, BrandID = models[1].BrandID, Brand = models[1].Brand };
+
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(modelToDelete.ModelID)).ReturnsAsync(models[1]);
+            modelRepository.Setup(repo => repo.GetByBrandIDAsync(modelToDelete.BrandID)).ReturnsAsync(new List<Model>() { models[1], models[3] });
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            unitOfWork.Setup(uow => uow.SaveChangesAsync()).ReturnsAsync(1);
+           
+            var service = new ModelService(unitOfWork.Object);
+
+            //Act
+            var result = await service.DeleteAsync(modelToDelete!);
+
+            //Assert
+            Assert.True(result);
+            modelRepository.Verify(repo => repo.Remove(modelToDelete), Times.Once);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnTrue_WhenLastModelExistsForBrand()
+        {
+            //Arrange
+            var models = GetInitialModels();
+            var modelToDelete = new Model() { ModelID = models[0].ModelID, ModelName = models[0].ModelName, BrandID = models[0].BrandID, Brand = models[0].Brand };
+
+            var brandRepository = new Mock<IBrandRepository>();
+            brandRepository.Setup(repo => repo.GetByIDAsync(modelToDelete.BrandID)).ReturnsAsync(models[0].Brand);
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(modelToDelete.ModelID)).ReturnsAsync(models[0]);
+            modelRepository.Setup(repo => repo.GetByBrandIDAsync(modelToDelete.BrandID)).ReturnsAsync(new List<Model>() { models[0]});
+                        
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            unitOfWork.Setup(uow => uow.BrandRepository).Returns(brandRepository.Object);
+            unitOfWork.Setup(uow => uow.SaveChangesAsync()).ReturnsAsync(1);
+            
+            var service = new ModelService(unitOfWork.Object);
+
+            //Act
+            var result = await service.DeleteAsync(modelToDelete!);
+
+            //Assert
+            Assert.True(result);
+            modelRepository.Verify(repo => repo.GetByIDAsync(modelToDelete.ModelID), Times.Once);
+            modelRepository.Verify(repo => repo.GetByBrandIDAsync(modelToDelete.BrandID), Times.Once);
+            brandRepository.Verify(repo => repo.GetByIDAsync(modelToDelete.BrandID), Times.Once);
+            modelRepository.Verify(repo => repo.Remove(modelToDelete), Times.Once);
+            brandRepository.Verify(repo => repo.Remove(modelToDelete.Brand), Times.Once);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+        }
+
         #endregion
 
 
@@ -369,7 +483,7 @@ namespace ExpressVoitures.Tests.Services
                 new() { ModelID = 1, ModelName = "Twingo",BrandID = Renault.BrandID, Brand = Renault},
                 new() { ModelID = 2, ModelName = "207",BrandID = Peugeot.BrandID, Brand = Peugeot},
                 new() { ModelID = 3, ModelName = "C4",BrandID = Citroen.BrandID, Brand = Citroen},
-                new() { ModelID = 4, ModelName = "208",BrandID = Renault.BrandID, Brand = Peugeot},
+                new() { ModelID = 4, ModelName = "208",BrandID = Peugeot.BrandID, Brand = Peugeot},
                 new() { ModelID = 5, ModelName = "Mustang",BrandID = Ford.BrandID, Brand = Ford},
                 new() { ModelID = 6, ModelName = "Mustang",BrandID = Mitsubishi.BrandID, Brand = Mitsubishi}
             };
