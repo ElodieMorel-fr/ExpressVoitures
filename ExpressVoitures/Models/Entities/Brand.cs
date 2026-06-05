@@ -24,5 +24,20 @@ namespace ExpressVoitures.Models.Entities
         /// </summary>
         public ICollection<Model> Models { get; set; } = null!;
 
+        public override bool Equals(object? obj)
+        {
+            if (obj is Brand)
+            {
+                Brand brandToCheck = (Brand)obj;
+                return brandToCheck.BrandName.Equals(BrandName, StringComparison.OrdinalIgnoreCase);
+            }
+            return base.Equals(obj);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(BrandName.ToUpper());            
+        }
+
     }
 }

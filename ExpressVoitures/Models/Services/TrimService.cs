@@ -74,5 +74,64 @@ namespace ExpressVoitures.Models.Services
 
             return trim;
         }
+
+        public async Task<Trim> UpdateAsync(Trim trim)
+        {
+            //Récupération des données en base pour la finition
+            Trim? existingTrim;
+            if (trim == null)
+                throw new InvalidOperationException("Impossible de modifier la finition : trim est null!");
+            else if (trim.TrimID == 0)
+                throw new InvalidOperationException("Impossible de modifier une finition dont l'identifiant est à 0!");
+            else
+            {
+                existingTrim = await _unitOfWork.TrimRepository.GetByIDAsync(trim.TrimID);
+                if (existingTrim == null)
+                    throw new InvalidOperationException($"Impossible de modifier la finition car celle-ci n'a pas été trouvée en base (identifiant {trim.TrimID}) !");
+            }
+
+            //Récupération des données en base du modèle
+            Model? existingModel;
+            if (trim.ModelID == 0)
+                throw new InvalidOperationException("Impossible de modifier la finition dont l'identifiant du modèle est à 0!");
+            else
+            {
+                existingModel = await _unitOfWork.ModelRepository.GetByIDAsync(trim.ModelID);
+                if (existingModel == null)
+                    throw new InvalidOperationException($"Impossible de modifier la finition {trim.TrimName} car le modèle associé n'a pas été trouvée en base (identifiant du model {trim.ModelID}) !");                
+
+            }
+
+            //Si le nom de la finition a évolué, on vérifie que ce nouveau nom de finition n'existe pas déjà pour le modèle
+            if (existingTrim.TrimName != trim.TrimName)
+            {
+                if (await _unitOfWork.TrimRepository.ExistsByNameForModelAsync(trim.TrimName, trim.ModelID))
+                    throw new InvalidOperationException($"La finition {trim.TrimName}) existe déjà pour le modèle d'identifiant {trim.ModelID}!");
+
+            }
+
+            //Récupération des données en base de la marque
+            Brand? existingBrand;
+            if (existingModel.BrandID == 0)
+                throw new InvalidOperationException($"Impossible de modifier la finition car la marque associée au modèle (identifiant {trim.TrimID}) n'est pas renseigné!");
+            else
+            {
+                existingBrand = await _unitOfWork.BrandRepository.GetByIDAsync(existingModel.BrandID);
+                if(existingBrand == null)
+                    throw new InvalidOperationException($"Impossible de modifier la finition {trim.TrimName} car la marque du modèle associé n'a pas été trouvée en base (identifiant du model {trim.ModelID}, identifiant de la marque {trim.Model.BrandID}) !");
+            }
+
+            //Pour simplifier le fonctionnement, la modification des données du modèle n'est pas acceptée ici!
+            if (!trim.Model.Equals(existingModel) || !trim.Model.Brand.Equals(existingBrand))
+                throw new InvalidOperationException($"Impossible de modifier les données du modèle ici!");
+
+            existingTrim.TrimName = trim.TrimName;
+            existingTrim.ModelID = trim.ModelID;
+            _unitOfWork.TrimRepository.Update(existingTrim);
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return existingTrim;
+        }
     }
 }

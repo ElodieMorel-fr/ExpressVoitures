@@ -34,5 +34,22 @@ namespace ExpressVoitures.Models.Entities
         /// </summary>
         public ICollection<Trim> Trims { get; set; } = null!;
 
+        public override bool Equals(object? obj)
+        {            
+            if(obj is Model)
+            {
+                Model modelToCheck = (Model) obj;
+                return modelToCheck.ModelName.Equals(ModelName,StringComparison.OrdinalIgnoreCase) && modelToCheck.BrandID.Equals(BrandID);
+
+            }
+
+            return base.Equals(obj);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(ModelName.ToUpper(), BrandID);
+        }
+
     }
 }

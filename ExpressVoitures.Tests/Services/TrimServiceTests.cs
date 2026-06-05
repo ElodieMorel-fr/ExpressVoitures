@@ -243,6 +243,318 @@ namespace ExpressVoitures.Tests.Services
 
         #endregion
 
+        #region Modification
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenTrimIsNull()
+        {
+            //Arrange
+            Trim? trimToUpdate = null;
+            var repository = new Mock<ITrimRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(repository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(trimToUpdate!);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenTrimIDIsZero()
+        {
+            //Arrange
+            Trim trimToUpdate = GetInitialTrims()[0];
+            trimToUpdate.TrimID = 0;
+            var repository = new Mock<ITrimRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(repository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(trimToUpdate);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenTrimDoesNotExist()
+        {
+            //Arrange            
+            Trim trimToUpdate = new Trim()
+            {
+                TrimID = 100,
+                TrimName = "InexistantTrim",
+                ModelID = 1,
+                Model = new Model()
+                {
+                    ModelID = 1,
+                    ModelName = "208",
+                    BrandID = 1,
+                    Brand = new Brand() { BrandID = 1, BrandName = "Peugeot" }
+                },
+            };            
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.TrimID)).ReturnsAsync((Trim?)null);            
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);            
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(trimToUpdate);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToUpdate.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenNewTrimNameAlreadyExistsForModel()
+        {
+            //Arrange            
+            Trim trimToUpdate = GetInitialTrims()[0];
+            trimToUpdate.TrimName = "Allure";
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.TrimID)).ReturnsAsync(GetInitialTrims()[0]);
+            trimRepository.Setup(repo => repo.ExistsByNameForModelAsync(trimToUpdate.TrimName, trimToUpdate.ModelID)).ReturnsAsync(true);
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.ModelID)).ReturnsAsync(GetInitialTrims()[0].Model);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(trimToUpdate);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToUpdate.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenModelIDIsZero()
+        {
+            //Arrange
+            var initialTrims = GetInitialTrims();
+            Trim trimToUpdate = initialTrims[0];
+            trimToUpdate.ModelID = 0;
+            var trimRepository = new Mock<ITrimRepository>();
+            var modelRepository = new Mock<IModelRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(trimToUpdate);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            trimRepository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenModelNameIsModified()
+        {        
+            //Arrange            
+            Trim trimToUpdate = GetInitialTrims()[0];
+            trimToUpdate.Model.ModelName = "OtherName";
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.TrimID)).ReturnsAsync(GetInitialTrims()[0]);            
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.ModelID)).ReturnsAsync(GetInitialTrims()[0].Model);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(trimToUpdate);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToUpdate.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenModelBrandIDIsModified()
+        {
+            //Arrange            
+            Trim trimToUpdate = GetInitialTrims()[0];
+            trimToUpdate.Model.BrandID = 2;
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.TrimID)).ReturnsAsync(GetInitialTrims()[0]);
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.ModelID)).ReturnsAsync(GetInitialTrims()[0].Model);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(trimToUpdate);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToUpdate.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenModelBrandNameIsModified()
+        {
+            //Arrange            
+            Trim trimToUpdate = GetInitialTrims()[0];
+            trimToUpdate.Model.Brand.BrandName = "OtherBrandName";
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.TrimID)).ReturnsAsync(GetInitialTrims()[0]);
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.ModelID)).ReturnsAsync(GetInitialTrims()[0].Model);
+            var brandRepository = new Mock<IBrandRepository>();
+            brandRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.Model.BrandID)).ReturnsAsync(GetInitialTrims()[0].Model.Brand);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            unitOfWork.Setup(uow => uow.BrandRepository).Returns(brandRepository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(trimToUpdate);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToUpdate.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ReturnTrim_WhenInputIsValid()
+        {
+            //Arrange            
+            Trim trimToUpdate = GetInitialTrims()[0];
+            trimToUpdate.TrimName = "EDITION";
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.TrimID)).ReturnsAsync(GetInitialTrims()[0]);
+            trimRepository.Setup(repo => repo.ExistsByNameForModelAsync(trimToUpdate.TrimName, trimToUpdate.ModelID)).ReturnsAsync(false);
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.ModelID)).ReturnsAsync(GetInitialTrims()[0].Model);
+            var brandRepository = new Mock<IBrandRepository>();
+            brandRepository.Setup(repo => repo.GetByIDAsync(trimToUpdate.Model.BrandID)).ReturnsAsync(GetInitialTrims()[0].Model.Brand);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            unitOfWork.Setup(uow => uow.BrandRepository).Returns(brandRepository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            
+            //Act
+            var result = await service.UpdateAsync(trimToUpdate);
+
+            //Assert
+            Assert.NotNull(result);
+            Assert.IsType<Trim>(result);
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToUpdate.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.Update(It.IsAny<Trim>()), Times.Once);
+            modelRepository.Verify(repo => repo.GetByIDAsync(trimToUpdate.ModelID), Times.Once);
+            modelRepository.Verify(repo => repo.Update(It.IsAny<Model>()), Times.Never);
+            brandRepository.Verify(repo => repo.GetByIDAsync(trimToUpdate.Model.BrandID), Times.Once);
+            brandRepository.Verify(repo => repo.Update(It.IsAny<Brand>()), Times.Never);
+
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+        }
+
+        #endregion
+
         private List<Trim> GetInitialTrims()
         {
             var Peugeot = new Brand() { BrandID = 1, BrandName = "Peugeot" };
