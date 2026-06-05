@@ -21,6 +21,8 @@ builder.Services.AddScoped<IBrandRepository, BrandRepository>();
 builder.Services.AddScoped<IBrandService, BrandService>();
 builder.Services.AddScoped<IModelRepository, ModelRepository>();
 builder.Services.AddScoped<IModelService, ModelService>();
+builder.Services.AddScoped<ITrimRepository, TrimRepository>();
+builder.Services.AddScoped<ITrimService, TrimService>();
 
 var app = builder.Build();
 
