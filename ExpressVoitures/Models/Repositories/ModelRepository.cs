@@ -20,7 +20,12 @@ namespace ExpressVoitures.Models.Repositories
 
         public async Task<bool> ExistsByNameForBrandAsync(string modelName, int brandID)
         {
-            return await _dbContext.Models.AnyAsync(b => b.ModelName.ToUpper() == modelName.ToUpper() && b.BrandID == brandID);
+            return await _dbContext.Models.AnyAsync(m => m.ModelName.ToUpper() == modelName.ToUpper() && m.BrandID == brandID);
+        }
+
+        public async Task<List<Model>?> GetByNameAsync(string modelName)
+        {
+            return await _dbContext.Models.Where(m => m.ModelName.ToUpper() == modelName.ToUpper()).ToListAsync();
         }
     }
 }
