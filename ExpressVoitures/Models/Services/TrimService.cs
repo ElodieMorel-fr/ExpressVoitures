@@ -133,5 +133,46 @@ namespace ExpressVoitures.Models.Services
 
             return existingTrim;
         }
+
+        public async Task<bool> DeleteAsync(Trim trim)
+        {
+            Trim? existingTrim;
+            if (trim == null)
+                throw new InvalidOperationException("Impossible de supprimer la finition : trim est null!");
+            else if (trim.TrimID == 0)
+                throw new InvalidOperationException("Impossible de supprimer une finition dont l'identifiant est à 0!");
+            else          
+                existingTrim = await _unitOfWork.TrimRepository.GetByIDAsync(trim.TrimID);
+                                
+            if (existingTrim == null)
+                return false;
+
+            //Gestion de la suppression du modèle si besoin
+            var otherTrimsForModel = await _unitOfWork.TrimRepository.GetByModelIDAsync(existingTrim.ModelID);
+            if (!otherTrimsForModel.Any(t => t.TrimID != trim.TrimID))
+            {
+                var existingModel = await _unitOfWork.ModelRepository.GetByIDAsync(trim.ModelID);
+                if(existingModel != null)
+                {
+                    _unitOfWork.ModelRepository.Remove(existingModel);
+
+                    //Gestion de la suppression de la marque si besoin
+                    var otherModelsForBrand = await _unitOfWork.ModelRepository.GetByBrandIDAsync(existingModel.BrandID);
+                    if(!otherModelsForBrand.Any(m => m.ModelID != existingModel.ModelID))
+                    {
+                        var existingBrand = await _unitOfWork.BrandRepository.GetByIDAsync(existingModel.BrandID);
+                        if(existingBrand != null)
+                            _unitOfWork.BrandRepository.Remove(existingBrand);
+                    }
+
+                }
+
+            }
+
+            _unitOfWork.TrimRepository.Remove(existingTrim);
+            await _unitOfWork.SaveChangesAsync();
+
+            return true;
+        }
     }
 }

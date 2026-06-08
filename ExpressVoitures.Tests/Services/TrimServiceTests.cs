@@ -555,6 +555,191 @@ namespace ExpressVoitures.Tests.Services
 
         #endregion
 
+        #region Suppression
+        [Fact]
+        public async Task DeleteAsync_ThrowException_WhenTrimIsNull()
+        {
+            //Arrange
+            Trim? trimToDelete = null;
+            
+            var trimRepository = new Mock<ITrimRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.DeleteAsync(trimToDelete!);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;                
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            trimRepository.Verify(repo => repo.Remove(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ThrowException_WhenTrimIDIsZero()
+        {
+            //Arrange
+            Trim trimToDelete = GetInitialTrims()[0];
+            trimToDelete.TrimID = 0;
+            var repository = new Mock<ITrimRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(repository.Object);
+            var service = new TrimService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.DeleteAsync(trimToDelete);
+
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Remove(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnFalse_WhenTrimIDDoesNotExist()
+        {
+            //Arrange
+            Trim trimToDelete = new Trim() { TrimID=100, TrimName="Inexistant Trim"};
+
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToDelete.TrimID)).ReturnsAsync((Trim?)null);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+
+            var service = new TrimService(unitOfWork.Object);           
+
+            //Act
+            var result = await service.DeleteAsync(trimToDelete);           
+
+            //Assert
+            Assert.False(result);
+            trimRepository.Verify(repo => repo.Remove(It.IsAny<Trim>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnTrueAndDeleteOnlyTrim_WhenInputIsValid()
+        {
+            //Arrange
+            var initialTrims = GetInitialTrims();            
+            Trim trimToDelete = initialTrims[0]; 
+            
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToDelete.TrimID)).ReturnsAsync(trimToDelete);
+            trimRepository.Setup(repo => repo.GetByModelIDAsync(trimToDelete.ModelID)).ReturnsAsync(new List<Trim>() { initialTrims[1], initialTrims[2]});
+            var modelRepository = new Mock<IModelRepository>();
+            var brandRepository = new Mock<IBrandRepository>();
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            unitOfWork.Setup(uow => uow.BrandRepository).Returns(brandRepository.Object);
+
+            var service = new TrimService(unitOfWork.Object);
+
+            //Act
+            var result = await service.DeleteAsync(trimToDelete);
+
+            //Assert
+            Assert.True(result);            
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToDelete.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.Remove(trimToDelete), Times.Once);
+            modelRepository.Verify(repo => repo.Remove(It.IsAny<Model>()), Times.Never);
+            brandRepository.Verify(repo => repo.Remove(It.IsAny<Brand>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnTrueAndDeleteModel_WhenTrimIsLastForModel()
+        {
+            //Arrange                      
+            Trim trimToDelete = GetInitialTrims()[5];
+
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToDelete.TrimID)).ReturnsAsync(trimToDelete);
+            trimRepository.Setup(repo => repo.GetByModelIDAsync(trimToDelete.ModelID)).ReturnsAsync(new List<Trim>() { });            
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(trimToDelete.ModelID)).ReturnsAsync(trimToDelete.Model);
+            var brandRepository = new Mock<IBrandRepository>();            
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            unitOfWork.Setup(uow => uow.BrandRepository).Returns(brandRepository.Object);
+
+            var service = new TrimService(unitOfWork.Object);
+
+            //Act
+            var result = await service.DeleteAsync(trimToDelete);
+
+            //Assert
+            Assert.True(result);
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToDelete.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.GetByModelIDAsync(trimToDelete.ModelID), Times.Once);
+            trimRepository.Verify(repo => repo.Remove(trimToDelete), Times.Once);
+            modelRepository.Verify(repo => repo.Remove(trimToDelete.Model), Times.Once);
+            brandRepository.Verify(repo => repo.Remove(It.IsAny<Brand>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnTrueAndDeleteModelAndBrand_WhenTrimIsLastForBoth()
+        {
+            //Arrange                      
+            Trim trimToDelete = GetInitialTrims()[6];
+
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(trimToDelete.TrimID)).ReturnsAsync(trimToDelete);
+            trimRepository.Setup(repo => repo.GetByModelIDAsync(trimToDelete.ModelID)).ReturnsAsync(new List<Trim>() { });
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByIDAsync(trimToDelete.ModelID)).ReturnsAsync(trimToDelete.Model);
+            modelRepository.Setup(repo => repo.GetByBrandIDAsync(trimToDelete.Model.BrandID)).ReturnsAsync(new List<Model>() { });
+            var brandRepository = new Mock<IBrandRepository>();
+            brandRepository.Setup(repo => repo.GetByIDAsync(trimToDelete.Model.BrandID)).ReturnsAsync(trimToDelete.Model.Brand);
+            
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            unitOfWork.Setup(uow => uow.BrandRepository).Returns(brandRepository.Object);
+
+            var service = new TrimService(unitOfWork.Object);
+
+            //Act
+            var result = await service.DeleteAsync(trimToDelete);
+
+            //Assert
+            Assert.True(result);
+            trimRepository.Verify(repo => repo.GetByIDAsync(trimToDelete.TrimID), Times.Once);
+            trimRepository.Verify(repo => repo.GetByModelIDAsync(trimToDelete.ModelID), Times.Once);
+            trimRepository.Verify(repo => repo.Remove(trimToDelete), Times.Once);
+            modelRepository.Verify(repo => repo.Remove(trimToDelete.Model), Times.Once);
+            brandRepository.Verify(repo => repo.Remove(trimToDelete.Model.Brand), Times.Once);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+        }
+
+        #endregion
+
         private List<Trim> GetInitialTrims()
         {
             var Peugeot = new Brand() { BrandID = 1, BrandName = "Peugeot" };
