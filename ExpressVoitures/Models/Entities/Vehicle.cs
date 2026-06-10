@@ -37,5 +37,11 @@ namespace ExpressVoitures.Models.Entities
         /// </summary>
         public VehicleFile VehicleFile { get; set; } = null!;
 
+        public override string ToString()
+        {
+            return $"{Trim?.Model?.Brand?.BrandName.ToUpper()} {Trim?.Model?.ModelName.ToUpper()} {Trim?.TrimName.ToUpper()} {VINCode.ToUpper()}";
+            
+        }
+
     }
 }

@@ -1,5 +1,6 @@
 ﻿using ExpressVoitures.Data;
 using ExpressVoitures.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace ExpressVoitures.Models.Repositories
 {
@@ -8,6 +9,11 @@ namespace ExpressVoitures.Models.Repositories
         public VehicleRepository(ApplicationDbContext dbContext) : base(dbContext)
         {
             
+        }
+
+        public async Task<Vehicle?> GetByVINCodeAsync(string VINCode)
+        {
+            return await _dbContext.Vehicles.SingleOrDefaultAsync(v => v.VINCode.ToUpper() == VINCode.ToUpper());            
         }
     }
 }

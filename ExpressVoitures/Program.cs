@@ -23,6 +23,8 @@ builder.Services.AddScoped<IModelRepository, ModelRepository>();
 builder.Services.AddScoped<IModelService, ModelService>();
 builder.Services.AddScoped<ITrimRepository, TrimRepository>();
 builder.Services.AddScoped<ITrimService, TrimService>();
+builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
+builder.Services.AddScoped<IVehicleService, VehicleService>();
 
 var app = builder.Build();
 
