@@ -7,10 +7,12 @@ namespace ExpressVoitures.Models.Services
     public class VehicleService : IVehicleService
     {
         private readonly IUnitOfWork _unitOfWork;
+
         public VehicleService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
+        
         public async Task<Vehicle> AddAsync(Vehicle vehicle)
         {
             if (vehicle == null)
@@ -42,6 +44,41 @@ namespace ExpressVoitures.Models.Services
             return vehicle;
         }
 
+        public async Task<Vehicle> UpdateAsync(Vehicle vehicle)
+        {
+            if (vehicle == null)
+                throw new InvalidOperationException("Impossible de modifier le véhicule : vehicle est null!");
+            else if (vehicle.VINCode.IsNullOrEmpty())
+                throw new InvalidOperationException("Impossible de modifier le véhicule car il ne peut être identifié : le code VIN n'est pas renseigné!");
+
+            var existingVehicle = await _unitOfWork.VehicleRepository.GetByVINCodeAsync(vehicle.VINCode);
+            if(existingVehicle == null)
+                throw new InvalidOperationException($"Impossible de modifier le véhicule : code VIN {vehicle.VINCode} introuvable!");
+
+            //Gestion de la finition
+            if(vehicle.TrimID == 0)
+                throw new InvalidOperationException($"Impossible de modifier le véhicule : l'identifiant de finition doit être différent de 0!");
+            else if(vehicle.TrimID != existingVehicle.TrimID)
+            {
+                var otherTrim = await _unitOfWork.TrimRepository.GetByIDAsync(vehicle.TrimID);
+                if (otherTrim == null)
+                    throw new InvalidOperationException($"Impossible de modifier le véhicule car la nouvelle finition n'a pas été trouvée en base");
+                else
+                {
+                    existingVehicle.TrimID = otherTrim.TrimID;
+                    existingVehicle.Trim = otherTrim;
+                }
+                    
+            }
+            
+            existingVehicle.Year = vehicle.Year;
+            _unitOfWork.VehicleRepository.Update(existingVehicle);
+            await _unitOfWork.SaveChangesAsync();
+
+            return existingVehicle;
+        }
+
+
         private async Task<Trim> GetTrim(int TrimID)
         {
             var existingTrim = await _unitOfWork.TrimRepository.GetByIDAsync(TrimID);
@@ -71,5 +108,7 @@ namespace ExpressVoitures.Models.Services
             return existingBrand;
 
         }
+
+      
     }
 }

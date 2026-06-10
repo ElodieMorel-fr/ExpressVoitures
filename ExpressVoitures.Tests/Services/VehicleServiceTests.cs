@@ -66,8 +66,7 @@ namespace ExpressVoitures.Tests.Services
             repository.Verify(repo => repo.AddAsync(It.IsAny<Vehicle>()), Times.Never);
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
 
-        }
-        
+        }        
 
         [Fact]
         public async Task AddAsync_ThrowException_WhenVINCodeAlreadyExists()
@@ -172,14 +171,210 @@ namespace ExpressVoitures.Tests.Services
 
         #endregion
 
+        #region Modification
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenVehicleIsNull()
+        {
+            //Arrange
+            Vehicle? vehicleToUpdate = null;
+
+            var repository = new Mock<IVehicleRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.VehicleRepository).Returns(repository.Object);
+            var service = new VehicleService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(vehicleToUpdate!);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Update(It.IsAny<Vehicle>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenVINCodeIsEmpty()
+        {
+            //Arrange
+            Vehicle vehicleToUpdate = GetInitialVehicles()[0];
+            vehicleToUpdate.VINCode = "";
+
+            var repository = new Mock<IVehicleRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.VehicleRepository).Returns(repository.Object);
+            var service = new VehicleService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(vehicleToUpdate);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Update(It.IsAny<Vehicle>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenVehicleDoesNotExist()
+        {
+            //Arrange
+            Vehicle vehicleToUpdate = new Vehicle() { VINCode = "VF66666875454", Trim = GetNewTrim("Honda", "FRV", "LX", 4, 4, 4), TrimID = 4, Year = 2014 };            
+
+            var repository = new Mock<IVehicleRepository>();
+            repository.Setup(repo => repo.GetByVINCodeAsync(vehicleToUpdate.VINCode)).ReturnsAsync((Vehicle?)null);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.VehicleRepository).Returns(repository.Object);
+            var service = new VehicleService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(vehicleToUpdate);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Update(It.IsAny<Vehicle>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenTrimIDIsZero()
+        {
+            //Arrange            
+            Vehicle vehicleToUpdate = GetInitialVehicles()[0];
+            vehicleToUpdate.TrimID = 0;
+            
+            
+            var vehicleRepository = new Mock<IVehicleRepository>();
+            vehicleRepository.Setup(repo => repo.GetByVINCodeAsync(vehicleToUpdate.VINCode)).ReturnsAsync(vehicleToUpdate);            
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.VehicleRepository).Returns(vehicleRepository.Object);
+            
+            var service = new VehicleService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(vehicleToUpdate);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            vehicleRepository.Verify(repo => repo.AddAsync(It.IsAny<Vehicle>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenTrimDoesNotExist()
+        {
+            //Arrange
+            var initialVehicles = GetInitialVehicles();
+            Vehicle vehicleToUpdate = GetInitialVehicles()[0];
+            vehicleToUpdate.TrimID = initialVehicles[1].Trim.TrimID;
+            vehicleToUpdate.Trim = initialVehicles[1].Trim;
+
+            var vehicleRepository = new Mock<IVehicleRepository>();
+            vehicleRepository.Setup(repo => repo.GetByVINCodeAsync(vehicleToUpdate.VINCode)).ReturnsAsync(initialVehicles[0]);
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(vehicleToUpdate.TrimID)).ReturnsAsync((Trim?)null);
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.VehicleRepository).Returns(vehicleRepository.Object);
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            var service = new VehicleService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(vehicleToUpdate);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            //Dans ce TU: l'identifiant de finition du véhicule doit être différente de celle stockée en base!
+            Assert.NotEqual(initialVehicles[0].TrimID, vehicleToUpdate.TrimID);
+            vehicleRepository.Verify(repo => repo.Update(It.IsAny<Vehicle>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ReturnVehicle_WhenInputIsCorrect()
+        {
+            //Arrange
+            var initialVehicles = GetInitialVehicles();
+            Vehicle vehicleToUpdate = GetInitialVehicles()[0];
+            int old_TrimID = vehicleToUpdate.TrimID;
+            vehicleToUpdate.TrimID = initialVehicles[1].Trim.TrimID;
+            vehicleToUpdate.Trim = initialVehicles[1].Trim;
+            vehicleToUpdate.Year = 1978;
+
+            var vehicleRepository = new Mock<IVehicleRepository>();
+            vehicleRepository.Setup(repo => repo.GetByVINCodeAsync(vehicleToUpdate.VINCode)).ReturnsAsync(initialVehicles[0]);
+            var trimRepository = new Mock<ITrimRepository>();
+            trimRepository.Setup(repo => repo.GetByIDAsync(vehicleToUpdate.TrimID)).ReturnsAsync(vehicleToUpdate.Trim);
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.VehicleRepository).Returns(vehicleRepository.Object);
+            unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            var service = new VehicleService(unitOfWork.Object);            
+
+            //Act
+            var result = await service.UpdateAsync(vehicleToUpdate);
+            
+            //Assert
+            Assert.NotNull(result);
+            //Dans ce TU: l'identifiant de finition du véhicule doit être différente de celle stockée en base!
+            Assert.NotEqual(old_TrimID, result.TrimID);
+            vehicleRepository.Verify(repo => repo.Update(It.IsAny<Vehicle>()), Times.Once);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+
+        }
+        #endregion
        
+
         private List<Vehicle> GetInitialVehicles()
         {
             return new List<Vehicle>()
             {
-                new Vehicle() { VINCode = "VF123456789", Year=2019, Trim= GetNewTrim("Mazda", "Miata", "LE", 1, 1,1) },
-                new Vehicle() { VINCode = "VF987654321", Year=2007, Trim= GetNewTrim("Jeep", "Liberty", "Sport", 2, 2,2) },
-                new Vehicle() { VINCode = "VF222333", Year=2007, Trim= GetNewTrim("Renault", "Scénic", "TCe", 3, 3,3) }
+                new Vehicle() { VINCode = "VF123456789", Year=2019, Trim= GetNewTrim("Mazda", "Miata", "LE", 1, 1,1), TrimID = 1 },
+                new Vehicle() { VINCode = "VF987654321", Year=2007, Trim= GetNewTrim("Jeep", "Liberty", "Sport", 2, 2,2), TrimID = 2 },
+                new Vehicle() { VINCode = "VF222333", Year=2007, Trim= GetNewTrim("Renault", "Scénic", "TCe", 3, 3,3), TrimID = 3 }
             };
 
         }
