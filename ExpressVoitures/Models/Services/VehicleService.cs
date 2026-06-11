@@ -38,6 +38,7 @@ namespace ExpressVoitures.Models.Services
                 throw new Exception($"Impossible d'ajouter le véhicule {vehicle.ToString()} : {ex.Message}");
             }
 
+            await _unitOfWork.VehicleFileRepository.AddAsync(vehicle.VehicleFile);
             await _unitOfWork.VehicleRepository.AddAsync(vehicle);
             await _unitOfWork.SaveChangesAsync();
 
@@ -70,6 +71,9 @@ namespace ExpressVoitures.Models.Services
                 }
 
             }
+
+            //Gestion du dossier            
+            _unitOfWork.VehicleFileRepository.Update(vehicle.VehicleFile);
 
             existingVehicle.Year = vehicle.Year;
             _unitOfWork.VehicleRepository.Update(existingVehicle);

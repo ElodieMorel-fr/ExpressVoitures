@@ -137,9 +137,14 @@ namespace ExpressVoitures.Tests.Services
         [Fact]
         public async Task AddAsync_ReturnVehicle_WhenInPutIsCorrect()
         {
-            //Arrange
-            var vehicles = GetInitialVehicles();
-            Vehicle vehicleToCreate = new Vehicle() { VINCode = "VF66666875454", Trim = GetNewTrim("Honda", "FRV", "LX", 4, 4, 4), TrimID = 4, Year = 2014 };
+            //Arrange            
+            Vehicle vehicleToCreate = new Vehicle() 
+            { VINCode = "VF66666875454", 
+              Trim = GetNewTrim("Honda", "FRV", "LX", 4, 4, 4), 
+              TrimID = 4, 
+              Year = 2014, 
+              VehicleFile = new VehicleFile { PurchaseDate = new DateOnly(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day)}
+            };
 
             var vehicleRepository = new Mock<IVehicleRepository>();
             vehicleRepository.Setup(repo => repo.GetByVINCodeAsync(vehicleToCreate.VINCode)).ReturnsAsync((Vehicle?)null);
@@ -149,12 +154,14 @@ namespace ExpressVoitures.Tests.Services
             modelRepository.Setup(repo => repo.GetByIDAsync(vehicleToCreate.Trim.ModelID)).ReturnsAsync(vehicleToCreate.Trim.Model);
             var brandRepository = new Mock<IBrandRepository>();
             brandRepository.Setup(repo => repo.GetByIDAsync(vehicleToCreate.Trim.Model.BrandID)).ReturnsAsync(vehicleToCreate.Trim.Model.Brand);
+            var vehicleFileRepository = new Mock<IVehicleFileRepository>();
 
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.VehicleRepository).Returns(vehicleRepository.Object);
             unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
             unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
             unitOfWork.Setup(uow => uow.BrandRepository).Returns(brandRepository.Object);
+            unitOfWork.Setup(uow => uow.VehicleFileRepository).Returns(vehicleFileRepository.Object);
 
             var service = new VehicleService(unitOfWork.Object);
 
@@ -164,7 +171,8 @@ namespace ExpressVoitures.Tests.Services
             //Assert
             Assert.NotNull(result);
             Assert.IsType<Vehicle>(result);
-            vehicleRepository.Verify(repo => repo.AddAsync(It.IsAny<Vehicle>()), Times.Once);
+            vehicleRepository.Verify(repo => repo.AddAsync(vehicleToCreate), Times.Once);
+            vehicleFileRepository.Verify(repo => repo.AddAsync(vehicleToCreate.VehicleFile), Times.Once);
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
 
         }
@@ -348,10 +356,12 @@ namespace ExpressVoitures.Tests.Services
             vehicleRepository.Setup(repo => repo.GetByVINCodeAsync(vehicleToUpdate.VINCode)).ReturnsAsync(initialVehicles[0]);
             var trimRepository = new Mock<ITrimRepository>();
             trimRepository.Setup(repo => repo.GetByIDAsync(vehicleToUpdate.TrimID)).ReturnsAsync(vehicleToUpdate.Trim);
+            var vehicleFileRepository = new Mock<IVehicleFileRepository>();
 
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.VehicleRepository).Returns(vehicleRepository.Object);
             unitOfWork.Setup(uow => uow.TrimRepository).Returns(trimRepository.Object);
+            unitOfWork.Setup(uow => uow.VehicleFileRepository).Returns(vehicleFileRepository.Object);
             var service = new VehicleService(unitOfWork.Object);
 
             //Act
@@ -361,7 +371,8 @@ namespace ExpressVoitures.Tests.Services
             Assert.NotNull(result);
             //Dans ce TU: l'identifiant de finition du véhicule doit être différente de celle stockée en base!
             Assert.NotEqual(old_TrimID, result.TrimID);
-            vehicleRepository.Verify(repo => repo.Update(It.IsAny<Vehicle>()), Times.Once);
+            vehicleRepository.Verify(repo => repo.Update(initialVehicles[0]), Times.Once);
+            vehicleFileRepository.Verify(repo => repo.Update(vehicleToUpdate.VehicleFile), Times.Once);
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
 
         }
