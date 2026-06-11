@@ -12,7 +12,7 @@ namespace ExpressVoitures.Models.Services
         {
             _unitOfWork = unitOfWork;
         }
-        
+
         public async Task<Vehicle> AddAsync(Vehicle vehicle)
         {
             if (vehicle == null)
@@ -27,9 +27,9 @@ namespace ExpressVoitures.Models.Services
             //Récupération de la finition, du modèle et de la marque          
             try
             {
-                vehicle.Trim = await GetTrim(vehicle.TrimID);                
+                vehicle.Trim = await GetTrim(vehicle.TrimID);
                 vehicle.Trim.Model = await GetModel(vehicle.Trim.ModelID);
-                vehicle.Trim.Model.Brand = await GetBrand(vehicle.Trim.Model.BrandID);                
+                vehicle.Trim.Model.Brand = await GetBrand(vehicle.Trim.Model.BrandID);
 
             }
             catch (Exception ex)
@@ -68,9 +68,9 @@ namespace ExpressVoitures.Models.Services
                     existingVehicle.TrimID = otherTrim.TrimID;
                     existingVehicle.Trim = otherTrim;
                 }
-                    
+
             }
-            
+
             existingVehicle.Year = vehicle.Year;
             _unitOfWork.VehicleRepository.Update(existingVehicle);
             await _unitOfWork.SaveChangesAsync();
@@ -78,6 +78,38 @@ namespace ExpressVoitures.Models.Services
             return existingVehicle;
         }
 
+        public async Task<bool> DeleteAsync(Vehicle vehicle)
+        {
+            if (vehicle == null)
+                throw new InvalidOperationException("Impossible de supprimer le véhicule : vehicle est null!");
+            else if (vehicle.VINCode.IsNullOrEmpty())
+                throw new InvalidOperationException("Impossible de supprimer le véhicule car il ne peut être identifié : le code VIN n'est pas renseigné!");
+
+            var existingVehicle = await _unitOfWork.VehicleRepository.GetByVINCodeAsync(vehicle.VINCode);
+            if (existingVehicle == null)
+                return false;
+
+            //Récupération si besoin de l'annonce liée
+            if (existingVehicle.VehicleFile.Listing == null)
+            {
+                var existingListing = await _unitOfWork.ListingRepository.GetByIDAsync(existingVehicle.VehicleFile.VehicleFileID);
+                if (existingListing != null)
+                    existingVehicle.VehicleFile.Listing = existingListing;
+            }
+
+            //Suppression du dossier et de l'annonce liés au véhicule si necessaire
+            if (existingVehicle.VehicleFile.Listing != null)
+            {
+                _unitOfWork.ListingRepository.Remove(existingVehicle.VehicleFile.Listing);
+            }
+            _unitOfWork.VehicleFileRepository.Remove(existingVehicle.VehicleFile);
+
+
+            _unitOfWork.VehicleRepository.Remove(existingVehicle);
+            await _unitOfWork.SaveChangesAsync();
+
+            return true;
+        }
 
         private async Task<Trim> GetTrim(int TrimID)
         {
@@ -86,7 +118,7 @@ namespace ExpressVoitures.Models.Services
                 throw new InvalidOperationException($"La finition d'identifiant {TrimID} n'a pas été trouvée en base!");
 
             return existingTrim;
-            
+
         }
 
         private async Task<Model> GetModel(int ModelID)
@@ -109,6 +141,6 @@ namespace ExpressVoitures.Models.Services
 
         }
 
-      
+
     }
 }
