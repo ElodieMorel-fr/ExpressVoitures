@@ -9,7 +9,7 @@ namespace ExpressVoitures.Models.Services
         /// </summary>
         /// <param name="vehicle">Véhicule à créer</param>
         /// <returns>Task représentant l'opération asynchrone dont le résulat contient le véhicule créé</returns>
-        Task<Vehicle> AddAsync(Vehicle vehicle);
+        Task<Vehicle> CreateAsync(Vehicle vehicle);
 
 
         /// <summary>

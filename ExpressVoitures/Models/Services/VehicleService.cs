@@ -13,16 +13,16 @@ namespace ExpressVoitures.Models.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Vehicle> AddAsync(Vehicle vehicle)
+        public async Task<Vehicle> CreateAsync(Vehicle vehicle)
         {
             if (vehicle == null)
-                throw new InvalidOperationException("Impossible d'ajouter le véhicule : vehicle est null!");
+                throw new InvalidOperationException("Impossible de créer le véhicule : vehicle est null!");
             else if(vehicle.VINCode.IsNullOrEmpty())
-                throw new InvalidOperationException("Impossible d'ajouter le véhicule car le code VIN n'est pas renseigné!");
+                throw new InvalidOperationException("Impossible de créer le véhicule car le code VIN n'est pas renseigné!");
 
             var vehicleWithSameVINCode = await _unitOfWork.VehicleRepository.GetByVINCodeAsync(vehicle.VINCode);
             if(vehicleWithSameVINCode != null)
-                throw new InvalidOperationException($"Impossible d'ajouter le véhicule car le code VIN {vehicle.VINCode} existe déjà pour un autre véhicule!");
+                throw new InvalidOperationException($"Impossible de créer le véhicule car le code VIN {vehicle.VINCode} existe déjà pour un autre véhicule!");
 
             //Récupération de la finition, du modèle et de la marque          
             try
@@ -35,7 +35,7 @@ namespace ExpressVoitures.Models.Services
             catch (Exception ex)
             {
 
-                throw new Exception($"Impossible d'ajouter le véhicule {vehicle.ToString()} : {ex.Message}");
+                throw new Exception($"Impossible de créer le véhicule {vehicle.ToString()} : {ex.Message}");
             }
 
             await _unitOfWork.VehicleFileRepository.AddAsync(vehicle.VehicleFile);

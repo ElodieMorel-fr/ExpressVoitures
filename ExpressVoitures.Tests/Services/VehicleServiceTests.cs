@@ -10,7 +10,7 @@ namespace ExpressVoitures.Tests.Services
         #region Création
 
         [Fact]
-        public async Task AddAsync_ThrowException_WhenVehicleIsNull()
+        public async Task CreateAsync_ThrowException_WhenVehicleIsNull()
         {
             //Arrange
             Vehicle? vehicleToCreate = null;
@@ -24,7 +24,7 @@ namespace ExpressVoitures.Tests.Services
             //Act
             try
             {
-                await service.AddAsync(vehicleToCreate!);
+                await service.CreateAsync(vehicleToCreate!);
             }
             catch (Exception ex)
             {
@@ -39,7 +39,7 @@ namespace ExpressVoitures.Tests.Services
         }
 
         [Fact]
-        public async Task AddAsync_ThrowException_WhenVINCodeIsEmpty()
+        public async Task CreateAsync_ThrowException_WhenVINCodeIsEmpty()
         {
             //Arrange
             Vehicle vehicleToCreate = GetInitialVehicles()[0];
@@ -54,7 +54,7 @@ namespace ExpressVoitures.Tests.Services
             //Act
             try
             {
-                await service.AddAsync(vehicleToCreate);
+                await service.CreateAsync(vehicleToCreate);
             }
             catch (Exception ex)
             {
@@ -69,7 +69,7 @@ namespace ExpressVoitures.Tests.Services
         }
 
         [Fact]
-        public async Task AddAsync_ThrowException_WhenVINCodeAlreadyExists()
+        public async Task CreateAsync_ThrowException_WhenVINCodeAlreadyExists()
         {
             //Arrange
             var vehicles = GetInitialVehicles();
@@ -85,7 +85,7 @@ namespace ExpressVoitures.Tests.Services
             //Act
             try
             {
-                await service.AddAsync(vehicleToCreate);
+                await service.CreateAsync(vehicleToCreate);
             }
             catch (Exception ex)
             {
@@ -100,7 +100,7 @@ namespace ExpressVoitures.Tests.Services
         }
 
         [Fact]
-        public async Task AddAsync_ThrowException_WhenTrimDoesNotExist()
+        public async Task CreateAsync_ThrowException_WhenTrimDoesNotExist()
         {
             //Arrange
             var vehicles = GetInitialVehicles();
@@ -120,7 +120,7 @@ namespace ExpressVoitures.Tests.Services
             //Act
             try
             {
-                await service.AddAsync(vehicleToCreate);
+                await service.CreateAsync(vehicleToCreate);
             }
             catch (Exception ex)
             {
@@ -135,7 +135,7 @@ namespace ExpressVoitures.Tests.Services
         }
 
         [Fact]
-        public async Task AddAsync_ReturnVehicle_WhenInPutIsCorrect()
+        public async Task CreateAsync_ReturnVehicle_WhenInPutIsCorrect()
         {
             //Arrange            
             Vehicle vehicleToCreate = new Vehicle() 
@@ -166,7 +166,7 @@ namespace ExpressVoitures.Tests.Services
             var service = new VehicleService(unitOfWork.Object);
 
             //Act
-            var result = await service.AddAsync(vehicleToCreate);
+            var result = await service.CreateAsync(vehicleToCreate);
 
             //Assert
             Assert.NotNull(result);
