@@ -25,6 +25,9 @@ builder.Services.AddScoped<ITrimRepository, TrimRepository>();
 builder.Services.AddScoped<ITrimService, TrimService>();
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
+builder.Services.AddScoped<IVehicleFileRepository, VehicleFileRepository>();
+builder.Services.AddScoped<IListingRepository, ListingRepository>();
+builder.Services.AddScoped<IListingService, ListingService>();
 
 var app = builder.Build();
 
