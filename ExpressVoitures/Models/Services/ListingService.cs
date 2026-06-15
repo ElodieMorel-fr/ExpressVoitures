@@ -31,5 +31,30 @@ namespace ExpressVoitures.Models.Services
 
             return listing;
         }
+
+        public async Task<Listing> UpdateAsync(Listing listing)
+        {
+            //Recherche de l'annonce
+            Listing? existingListing = null;
+            if (listing == null)
+                throw new InvalidOperationException("Impossible de modifier l'annonce : listing est null!");
+            else if (listing.VehicleFileID == 0)
+                  throw new InvalidOperationException("Impossible de modifier l'annonce dont l'identifiant n'est pas renseigné!");
+            else
+                existingListing = await _unitOfWork.ListingRepository.GetByIDAsync(listing.VehicleFileID);
+            
+            if(existingListing == null)
+                throw new InvalidOperationException("Impossible de modifier l'annonce car elle n'a pas été trouvée en base!");
+
+            //Modification de l'annonce
+            existingListing.Description = listing.Description;
+            existingListing.PhotoUrl = listing.PhotoUrl;
+            existingListing.IsAvailable = listing.IsAvailable;
+
+            _unitOfWork.ListingRepository.Update(existingListing);
+            await _unitOfWork.SaveChangesAsync();
+
+            return existingListing;
+        }
     }
 }

@@ -140,5 +140,132 @@ namespace ExpressVoitures.Tests.Services
 
         #endregion
 
+        #region Modification
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenListingIsNull()
+        {
+            //Arrange
+            Listing? listingToUpdate = null;
+
+            var repository = new Mock<IListingRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
+            var service = new ListingService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(listingToUpdate!);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Update(It.IsAny<Listing>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }       
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenVehicleFileIDIsZero()
+        {
+            //Arrange
+            Listing listingToUpdate = new Listing();
+            var repository = new Mock<IListingRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
+            var service = new ListingService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(listingToUpdate);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Update(It.IsAny<Listing>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ThrowException_WhenListingDoesNotExist()
+        {
+            //Arrange
+            Listing listingToUpdate = new Listing() { VehicleFileID = 1};
+
+            var repository = new Mock<IListingRepository>();
+            repository.Setup(repo => repo.GetByIDAsync(It.IsAny<int>())).ReturnsAsync((Listing?)null);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
+            var service = new ListingService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.UpdateAsync(listingToUpdate!);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Update(It.IsAny<Listing>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+
+        [Fact]
+        public async Task UpdateAsync_ReturnListing_WhenInputIsCorrect()
+        {
+            //Arrange
+            Listing listingInDataBase = new Listing() { VehicleFileID = 1, Description ="A renseigner" };
+            var vehicleFile = new VehicleFile()
+            {
+                VehicleFileID = 1,
+                PurchaseDate = new DateOnly(2026, 2, 18),
+                RepairDetails = "Changement boite de vitesse",
+                RepairCost = 600,
+                VINCode = "VF123457987"
+            };            
+            Listing listingToUpdate = new Listing() 
+            { 
+                VehicleFileID = 1, 
+                Description = "A vendre, FRV Honda noire de 2011 avec nouvelle boite automatique" 
+            };
+
+            var listingRepository = new Mock<IListingRepository>();
+            listingRepository.Setup(repo => repo.GetByIDAsync(listingToUpdate.VehicleFileID)).ReturnsAsync(listingInDataBase);            
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(listingRepository.Object);
+            var service = new ListingService(unitOfWork.Object);
+
+            //Act
+            var result = await service.UpdateAsync(listingToUpdate);
+
+            //Assert
+            Assert.NotNull(result);
+            Assert.IsType<Listing>(result);
+            listingRepository.Verify(repo => repo.Update(listingInDataBase), Times.Once);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+
+        }
+
+        #endregion
+
     }
 }
