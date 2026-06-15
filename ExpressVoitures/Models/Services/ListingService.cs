@@ -56,5 +56,25 @@ namespace ExpressVoitures.Models.Services
 
             return existingListing;
         }
+
+        public async Task<bool> DeleteAsync(Listing listing)
+        {
+            //Recherche de l'annonce
+            Listing? existingListing = null;
+            if (listing == null)
+                throw new InvalidOperationException("Impossible de supprimer l'annonce : listing est null!");
+            else if (listing.VehicleFileID == 0)
+                throw new InvalidOperationException("Impossible de supprimer l'annonce dont l'identifiant n'est pas renseigné!");
+            else
+                existingListing = await _unitOfWork.ListingRepository.GetByIDAsync(listing.VehicleFileID);
+
+            if (existingListing == null)
+                return false;
+
+            //Suppression de l'annonce
+            _unitOfWork.ListingRepository.Remove(existingListing);
+            await _unitOfWork.SaveChangesAsync();
+            return true;
+        }
     }
 }

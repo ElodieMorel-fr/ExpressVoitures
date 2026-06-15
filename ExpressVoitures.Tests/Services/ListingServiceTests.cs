@@ -214,7 +214,7 @@ namespace ExpressVoitures.Tests.Services
             //Act
             try
             {
-                await service.UpdateAsync(listingToUpdate!);
+                await service.UpdateAsync(listingToUpdate);
             }
             catch (Exception ex)
             {
@@ -227,7 +227,6 @@ namespace ExpressVoitures.Tests.Services
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
 
         }
-
 
         [Fact]
         public async Task UpdateAsync_ReturnListing_WhenInputIsCorrect()
@@ -261,6 +260,122 @@ namespace ExpressVoitures.Tests.Services
             Assert.NotNull(result);
             Assert.IsType<Listing>(result);
             listingRepository.Verify(repo => repo.Update(listingInDataBase), Times.Once);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
+
+        }
+
+        #endregion
+
+        #region Suppression
+        [Fact]
+        public async Task DeleteAsync_ThrowException_WhenListingIsNull()
+        {
+            //Arrange
+            Listing? listingToDelete = null;
+
+            var repository = new Mock<IListingRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
+            var service = new ListingService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.DeleteAsync(listingToDelete!);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Remove(It.IsAny<Listing>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ThrowException_WhenVehicleFileIDIsZero()
+        {
+            //Arrange
+            Listing listingToDelete = new Listing();
+            var repository = new Mock<IListingRepository>();
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
+            var service = new ListingService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                await service.DeleteAsync(listingToDelete);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            repository.Verify(repo => repo.Remove(It.IsAny<Listing>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnFalse_WhenListingDoesNotExist()
+        {
+            //Arrange
+            Listing listingToDelete = new Listing() { VehicleFileID = 1 };
+
+            var repository = new Mock<IListingRepository>();
+            repository.Setup(repo => repo.GetByIDAsync(It.IsAny<int>())).ReturnsAsync((Listing?)null);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
+            var service = new ListingService(unitOfWork.Object);            
+
+            //Act
+            var result = await service.DeleteAsync(listingToDelete);            
+
+            //Assert
+            Assert.False(result);
+            repository.Verify(repo => repo.Remove(It.IsAny<Listing>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ReturnTrue_WhenInputIsCorrect()
+        {
+            //Arrange
+            Listing listingInDataBase = new Listing() { VehicleFileID = 1, Description = "A vendre, FRV Honda noire de 2011 avec nouvelle boite automatique" };
+            var vehicleFile = new VehicleFile()
+            {
+                VehicleFileID = 1,
+                PurchaseDate = new DateOnly(2026, 2, 18),
+                RepairDetails = "Changement boite de vitesse",
+                RepairCost = 600,
+                VINCode = "VF123457987"
+            };
+            Listing listingToDelete = new Listing()
+            {
+                VehicleFileID = 1                
+            };
+
+            var listingRepository = new Mock<IListingRepository>();
+            listingRepository.Setup(repo => repo.GetByIDAsync(listingToDelete.VehicleFileID)).ReturnsAsync(listingInDataBase);
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(listingRepository.Object);
+            var service = new ListingService(unitOfWork.Object);
+
+            //Act
+            var result = await service.DeleteAsync(listingToDelete);
+
+            //Assert
+            Assert.True(result);            
+            listingRepository.Verify(repo => repo.Remove(listingInDataBase), Times.Once);
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
 
         }
