@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace ExpressVoitures.Models.Entities
 {
@@ -36,6 +37,7 @@ namespace ExpressVoitures.Models.Entities
         /// <summary>
         /// Dossier du véhicule associé à l'annonce.
         /// </summary>
+        [JsonIgnore]
         public VehicleFile VehicleFile { get; set; } = null!;
         
     }

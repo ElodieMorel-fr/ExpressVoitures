@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace ExpressVoitures.Models.Entities
 {
@@ -32,6 +33,7 @@ namespace ExpressVoitures.Models.Entities
         /// <summary>
         /// Ensemble des finitions déclinant ce modèle.
         /// </summary>
+        [JsonIgnore]
         public ICollection<Trim> Trims { get; set; } = null!;
 
         public override bool Equals(object? obj)

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace ExpressVoitures.Models.Entities
 {
@@ -32,6 +33,7 @@ namespace ExpressVoitures.Models.Entities
         /// <summary>
         /// Ensemble des véhicules associés à cette finition.
         /// </summary>
+        [JsonIgnore]
         public ICollection<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
 
     }

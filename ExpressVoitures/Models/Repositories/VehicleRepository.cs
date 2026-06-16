@@ -15,5 +15,13 @@ namespace ExpressVoitures.Models.Repositories
         {
             return await _dbContext.Vehicles.SingleOrDefaultAsync(v => v.VINCode.ToUpper() == VINCode.ToUpper());            
         }
+
+        public override async Task<IEnumerable<Vehicle>> GetAllAsync()
+        {
+            return await _dbContext.Vehicles.Include(v => v.Trim).ThenInclude(t => t.Model).ThenInclude(m => m.Brand)
+                                            .Include(v => v.VehicleFile).ThenInclude(v => v.Listing)
+                                            .ToListAsync();
+            
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace ExpressVoitures.Models.Entities
 {
@@ -22,6 +23,7 @@ namespace ExpressVoitures.Models.Entities
         /// <summary>
         /// Ensemble des modèles proposés par la marque.
         /// </summary>
+        [JsonIgnore]
         public ICollection<Model> Models { get; set; } = null!;
 
         public override bool Equals(object? obj)

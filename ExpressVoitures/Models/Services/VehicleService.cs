@@ -115,6 +115,15 @@ namespace ExpressVoitures.Models.Services
             return true;
         }
 
+        public async Task<List<Vehicle>> GetAllVehiclesInInventoryAsync()
+        {
+            var vehicles = await _unitOfWork.VehicleRepository.GetAllAsync();
+            return vehicles.OrderByDescending(v => v.VehicleFile.PurchaseDate).ToList();
+
+        }
+
+        #region Private methods
+
         private async Task<Trim> GetTrim(int TrimID)
         {
             var existingTrim = await _unitOfWork.TrimRepository.GetByIDAsync(TrimID);
@@ -144,6 +153,9 @@ namespace ExpressVoitures.Models.Services
             return existingBrand;
 
         }
+
+
+        #endregion
 
 
     }
