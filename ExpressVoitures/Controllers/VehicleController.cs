@@ -1,6 +1,8 @@
 ﻿using ExpressVoitures.Models.Entities;
 using ExpressVoitures.Models.Services;
+using ExpressVoitures.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using System.Data;
 
 namespace ExpressVoitures.Controllers
 {
@@ -20,6 +22,54 @@ namespace ExpressVoitures.Controllers
             List<Vehicle> vehicles = await _vehicleService.GetAllVehiclesInInventoryAsync();
 
             return Ok(vehicles);
+        }
+      
+
+        [HttpPost]
+        public async Task<IActionResult> Create(VehicleViewModel vehiculeToCreate)
+        {
+            Vehicle? createdVehicle = null;
+            if (ModelState.IsValid)
+            {
+                Vehicle newVehicle = MapToVehicleEntity(vehiculeToCreate);
+                createdVehicle = await _vehicleService.CreateAsync(newVehicle);
+                return Ok(createdVehicle);
+            }
+
+            return BadRequest(ModelState);
+
+
+        }
+
+        private Vehicle MapToVehicleEntity(VehicleViewModel vehicleViewModel)
+        {
+            Vehicle vehicle = new Vehicle()
+            {
+                VINCode = vehicleViewModel.VINCode,              
+                VehicleFile = new VehicleFile()
+                {
+                    VINCode = vehicleViewModel.VINCode,                                    
+                    RepairDetails = vehicleViewModel.RepairDetails,
+                    RepairCost = vehicleViewModel.RepairCost,
+                    SaleAvailabilityDate = vehicleViewModel.SaleAvailabilityDate
+
+                }
+            };
+
+            if (vehicleViewModel.Year != null)
+                vehicle.Year = vehicleViewModel.Year.Value;
+
+            if (vehicleViewModel.TrimID != null)
+                vehicle.TrimID = vehicleViewModel.TrimID.Value;
+
+            if (vehicleViewModel.PurchaseDate != null)
+                vehicle.VehicleFile.PurchaseDate = vehicleViewModel.PurchaseDate.Value;
+
+            if (vehicleViewModel.PurchasePrice != null)
+                vehicle.VehicleFile.PurchasePrice = vehicleViewModel.PurchasePrice.Value;
+
+            return vehicle;
+            
         }
     }
 }
