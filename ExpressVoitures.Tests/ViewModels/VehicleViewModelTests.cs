@@ -97,7 +97,7 @@ namespace ExpressVoitures.Tests.ViewModels
             //Assert
             Assert.False(isValid);
             Assert.Single(validationResults);
-            Assert.Contains(validationResults, v => v.ErrorMessage == "Année incorrecte : oups, cette année est futuriste!");
+            Assert.Contains(validationResults, v => v.ErrorMessage == "Année incorrecte : cette année est dans le future!");
 
         }
 
