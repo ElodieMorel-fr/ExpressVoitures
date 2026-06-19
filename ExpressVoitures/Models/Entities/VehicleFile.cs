@@ -63,5 +63,11 @@ namespace ExpressVoitures.Models.Entities
         /// </summary>
         public Listing Listing { get; set; } = null!;
 
+        /// <summary>
+        /// Prix de vente calculé automatiquement à partir du prix d'achat, du coût des réparations
+        /// et d'une marge fixe
+        /// </summary>
+        public decimal? SalePrice => RepairCost != null ? RepairCost + PurchasePrice +  500 : null;
+
     }
 }

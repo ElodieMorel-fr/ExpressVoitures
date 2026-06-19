@@ -15,14 +15,16 @@ namespace ExpressVoitures.Controllers
                 
         }
 
-        [HttpGet]
+       [HttpGet]
         public async Task<IActionResult> Index()
         {
             List<Vehicle> vehicles = await _vehicleService.GetAllVehiclesInInventoryAsync();
+            List<VehicleViewModel> vehicleViewModels = new List<VehicleViewModel>();
+            vehicles.ForEach(v => vehicleViewModels.Add(new VehicleViewModel(v)));
 
-            return Ok(vehicles);
+            return View(vehicleViewModels);
         }
-      
+
 
         [HttpPost]
         public async Task<IActionResult> Create(VehicleViewModel vehiculeToCreate)

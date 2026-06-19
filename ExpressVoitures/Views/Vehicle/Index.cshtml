@@ -1,0 +1,69 @@
+@model IEnumerable<ExpressVoitures.Models.ViewModels.VehicleViewModel>
+
+@{
+    ViewData["Title"] = "Inventaire";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create">Nouvelle voiture</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.VINCode)</th>
+            <th>@Html.DisplayNameFor(model => model.Year)</th>
+            <th>
+                @Html.DisplayNameFor(model => model.BrandName)<br />
+                @Html.DisplayNameFor(model => model.ModelName)<br />
+                @Html.DisplayNameFor(model => model.TrimName)
+            </th>
+            <th>Achat</th>
+            <th>Réparations</th>            
+            <th>@Html.DisplayNameFor(model => model.SaleAvailabilityDate)</th>
+            <th>@Html.DisplayNameFor(model => model.SalePrice)</th>
+            <th>@Html.DisplayNameFor(model => model.SaleDate)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.VINCode)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.Year)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.BrandName)<br />               
+                    @Html.DisplayFor(model => item.ModelName)<br />
+                    @Html.DisplayFor(model => item.TrimName)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.PurchaseDate)<br />                
+                    @Html.DisplayFor(model => item.PurchasePrice)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.RepairDetails) <br />               
+                    @Html.DisplayFor(model => item.RepairCost)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.SaleAvailabilityDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.SalePrice)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.SaleDate)
+                </td>              
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item">Modifier</a><br />                   
+                    <a asp-action="Delete" asp-route-id="@item">Supprimer</a>
+
+                </td>
+            </tr>            
+        }
+    </tbody>
+</table>
