@@ -38,6 +38,21 @@ namespace ExpressVoitures.Controllers
 
             return BadRequest(ModelState);
 
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(VehicleViewModel vehiculeToUpdate)
+        {
+            Vehicle? updatedVehicle = null;
+            if (ModelState.IsValid)
+            {
+                Vehicle vehicleWithUpdate = MapToVehicleEntity(vehiculeToUpdate);
+                updatedVehicle = await _vehicleService.UpdateAsync(vehicleWithUpdate);
+                return Ok(updatedVehicle);
+            }
+
+            return BadRequest(ModelState);
 
         }
 
@@ -45,14 +60,14 @@ namespace ExpressVoitures.Controllers
         {
             Vehicle vehicle = new Vehicle()
             {
-                VINCode = vehicleViewModel.VINCode,              
+                VINCode = vehicleViewModel.VINCode,
                 VehicleFile = new VehicleFile()
                 {
-                    VINCode = vehicleViewModel.VINCode,                                    
+                    VINCode = vehicleViewModel.VINCode,
                     RepairDetails = vehicleViewModel.RepairDetails,
                     RepairCost = vehicleViewModel.RepairCost,
-                    SaleAvailabilityDate = vehicleViewModel.SaleAvailabilityDate
-
+                    SaleAvailabilityDate = vehicleViewModel.SaleAvailabilityDate,
+                    SaleDate = vehicleViewModel.SaleDate
                 }
             };
 

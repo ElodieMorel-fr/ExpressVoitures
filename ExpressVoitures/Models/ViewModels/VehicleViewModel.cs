@@ -34,5 +34,7 @@ namespace ExpressVoitures.Models.ViewModels
 
         public DateOnly? SaleAvailabilityDate { get; set; }
 
+        public DateOnly? SaleDate { get; set; }
+
     }
 }
