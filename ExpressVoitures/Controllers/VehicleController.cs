@@ -2,7 +2,6 @@
 using ExpressVoitures.Models.Services;
 using ExpressVoitures.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using System.Data;
 
 namespace ExpressVoitures.Controllers
 {
@@ -50,6 +49,21 @@ namespace ExpressVoitures.Controllers
                 Vehicle vehicleWithUpdate = MapToVehicleEntity(vehiculeToUpdate);
                 updatedVehicle = await _vehicleService.UpdateAsync(vehicleWithUpdate);
                 return Ok(updatedVehicle);
+            }
+
+            return BadRequest(ModelState);
+
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(VehicleViewModel vehicle)
+        {
+            bool? isDeletedVehicle = null;
+            if (ModelState.IsValid)
+            {
+                Vehicle vehiculeToRemove = MapToVehicleEntity(vehicle);
+                isDeletedVehicle = await _vehicleService.DeleteAsync(vehiculeToRemove);
+                return Ok(isDeletedVehicle);
             }
 
             return BadRequest(ModelState);
