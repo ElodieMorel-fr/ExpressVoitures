@@ -19,7 +19,7 @@
                     },
                     error: () => {                        
                         $("#SelectedModelID").empty();
-                        $("#SelectedModelID").append('<option value="0"> /!\\ Erreur de chargement !</option>')
+                        $("#SelectedModelID").append('<option value=""> /!\\ Erreur de chargement !</option>')
                         $("#SelectedModelID").prop("disabled", true);                    
                         $("#SelectedTrimID").empty();
                         $("#SelectedTrimID").prop("disabled", true);                    
@@ -28,6 +28,29 @@
             )
         })
 
-      
+        //Gestion du changement de modèle
+        $("#SelectedModelID").on("change", function () {
+            let modelId = $(this).val();
+            $.ajax(
+                {
+                    url: '/Trim/GETTrimsByModelID',
+                    type: 'GET',
+                    dataType: 'json',
+                    data: { modelID: modelId },
+                    success: (trims) => {
+                        $("#SelectedTrimID").empty();
+                        $("#SelectedTrimID").append('<option value="0">Sélectionnez une finition</option>')
+                        $("#SelectedTrimID").prop("disabled", false);      
+                        trims.forEach(m => $("#SelectedTrimID").append(`<option value="${m.trimID}"> ${m.trimName}</option>`));
+                    },
+                    error: () => {
+                        $("#SelectedTrimID").empty();
+                        $("#SelectedTrimID").append('<option value=""> /!\\ Erreur de chargement !</option>')
+                        $("#SelectedTrimID").prop("disabled", true);                      
+                    }
+                }
+            )
+        })
+
     }
 );

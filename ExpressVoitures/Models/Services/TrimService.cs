@@ -174,5 +174,11 @@ namespace ExpressVoitures.Models.Services
 
             return true;
         }
+
+        public async Task<IEnumerable<Trim>> GetByModelIDAsync(int modelID)
+        {            
+            return (await _unitOfWork.TrimRepository.GetByModelIDAsync(modelID)).OrderBy(t => t.TrimName);
+
+        }
     }
 }

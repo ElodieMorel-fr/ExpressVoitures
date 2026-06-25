@@ -25,6 +25,14 @@ namespace ExpressVoitures.Models.Services
         /// <returns>Task représentant l'opération asynchrone dont le résultat contient true si la suppression a réussi
         /// et false dans le cas contraire</returns>
         Task<bool> DeleteAsync(Trim trim);
+       
+
+        /// <summary>
+        /// Récupère de manière asynchrone les finitions d'un modèle
+        /// </summary>
+        /// <param name="modelID">identifiant du model dont les finitions sont à récupérer</param>
+        /// <returns>Task représentant l'opération asynchrone dont le résultat contient la collection des finitions triées par odre alphabétique</returns>
+        Task<IEnumerable<Trim>> GetByModelIDAsync(int modelID);
 
     }
 }
