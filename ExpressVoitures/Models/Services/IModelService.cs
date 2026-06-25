@@ -26,5 +26,14 @@ namespace ExpressVoitures.Models.Services
         /// <returns>Task représentant l'opération asynchrone dont le résultat contient true si la suppression a réussi
         /// et false dans le cas contraire</returns>
         Task<bool> DeleteAsync(Model model);
+
+
+        /// <summary>
+        /// Récupère de manière asynchrone les modèles d'une marque
+        /// </summary>
+        /// <param name="brandID">identifiant de la marque dont les modèles sont à récupérer</param>
+        /// <returns>Task représentant l'opération asynchrone dont le résultat contient la collection des modèles triés par odre alphabétique</returns>
+        Task<IEnumerable<Model>> GetByBrandIDAsync(int brandID);
+
     }
 }

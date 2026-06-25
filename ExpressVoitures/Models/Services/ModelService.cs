@@ -92,6 +92,12 @@ namespace ExpressVoitures.Models.Services
 
 
             return true;
+        }             
+
+        public async Task<IEnumerable<Model>> GetByBrandIDAsync(int brandID)
+        {
+            return (await _unitOfWork.ModelRepository.GetByBrandIDAsync(brandID)).OrderBy(m => m.ModelName);
+
         }
 
     }
