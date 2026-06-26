@@ -27,7 +27,7 @@ namespace ExpressVoitures.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> Create(VehicleViewModel vehiculeToCreate)
+        public async Task<IActionResult> Create(VehicleFormViewModel vehiculeToCreate)
         {
             Vehicle? createdVehicle = null;
             if (ModelState.IsValid)
@@ -43,7 +43,7 @@ namespace ExpressVoitures.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> Edit(VehicleViewModel vehiculeToUpdate)
+        public async Task<IActionResult> Edit(VehicleFormViewModel vehiculeToUpdate)
         {
             Vehicle? updatedVehicle = null;
             if (ModelState.IsValid)
@@ -87,11 +87,9 @@ namespace ExpressVoitures.Controllers
                 }
             };
 
-            if (vehicleViewModel.Year != null)
-                vehicle.Year = vehicleViewModel.Year.Value;
+            vehicle.Year = vehicleViewModel.Year;
 
-            if (vehicleViewModel.TrimID != null)
-                vehicle.TrimID = vehicleViewModel.TrimID.Value;
+            vehicle.TrimID = vehicleViewModel.TrimID;
 
             if (vehicleViewModel.PurchaseDate != null)
                 vehicle.VehicleFile.PurchaseDate = vehicleViewModel.PurchaseDate.Value;
@@ -102,5 +100,31 @@ namespace ExpressVoitures.Controllers
             return vehicle;
             
         }
+
+        private Vehicle MapToVehicleEntity(VehicleFormViewModel vehicleFormViewModel)
+        {
+            Vehicle vehicle = new Vehicle()
+            {
+                VINCode = vehicleFormViewModel.VINCode,
+                VehicleFile = new VehicleFile()
+                {
+                    VINCode = vehicleFormViewModel.VINCode,
+                    RepairDetails = vehicleFormViewModel.RepairDetails,
+                    RepairCost = vehicleFormViewModel.RepairCost,
+                    SaleAvailabilityDate = vehicleFormViewModel.SaleAvailabilityDate,
+                    SaleDate = vehicleFormViewModel.SaleDate
+                }
+            };
+            if (vehicleFormViewModel.Year != null)
+                vehicle.Year = vehicleFormViewModel.Year.Value;
+            if (vehicleFormViewModel.SelectedTrimID != null)
+                vehicle.TrimID = vehicleFormViewModel.SelectedTrimID.Value;
+            if (vehicleFormViewModel.PurchaseDate != null)
+                vehicle.VehicleFile.PurchaseDate = vehicleFormViewModel.PurchaseDate.Value;
+            if (vehicleFormViewModel.PurchasePrice != null)
+                vehicle.VehicleFile.PurchasePrice = vehicleFormViewModel.PurchasePrice.Value;
+            return vehicle;
+        }
+
     }
 }

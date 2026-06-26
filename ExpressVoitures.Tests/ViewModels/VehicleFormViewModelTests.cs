@@ -3,13 +3,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ExpressVoitures.Tests.ViewModels
 {
-    public class VehicleViewModelTests
+    public class VehicleFormViewModelTests
     {
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenVINCodeIsEmpty()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenVINCodeIsEmpty()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             vehicule.VINCode = "";
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
@@ -25,10 +25,10 @@ namespace ExpressVoitures.Tests.ViewModels
         }
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenVINCodeLengthIsNot17()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenVINCodeLengthIsNot17()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             vehicule.VINCode = "VF212364";
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
@@ -44,10 +44,10 @@ namespace ExpressVoitures.Tests.ViewModels
         }
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenYearIsNull()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenYearIsNull()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             vehicule.Year = null;
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
@@ -63,10 +63,10 @@ namespace ExpressVoitures.Tests.ViewModels
         }
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenYearIsTooOld()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenYearIsTooOld()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             vehicule.Year = 1979;
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
@@ -83,10 +83,10 @@ namespace ExpressVoitures.Tests.ViewModels
 
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenYearIsInTheFuture()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenYearIsInTheFuture()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             vehicule.Year = (DateTime.Now.Year + 1);
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
@@ -103,11 +103,11 @@ namespace ExpressVoitures.Tests.ViewModels
 
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenTrimIDIsNull()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenTrimIDIsNull()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
-            vehicule.TrimID = null;
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
+            vehicule.SelectedTrimID = null;
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
 
@@ -121,11 +121,11 @@ namespace ExpressVoitures.Tests.ViewModels
         }
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenTrimIDIsZero()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenTrimIDIsZero()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
-            vehicule.TrimID = 0;
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
+            vehicule.SelectedTrimID = 0;
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
 
@@ -139,10 +139,10 @@ namespace ExpressVoitures.Tests.ViewModels
         }
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenPurchaseDateIsNull()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenPurchaseDateIsNull()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             vehicule.PurchaseDate = null;
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
@@ -158,10 +158,10 @@ namespace ExpressVoitures.Tests.ViewModels
 
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenPurchasePriceIsNull()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenPurchasePriceIsNull()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             vehicule.PurchasePrice = null;
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
@@ -176,10 +176,10 @@ namespace ExpressVoitures.Tests.ViewModels
         }
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeInvalid_WhenPurchasePriceIsNegative()
+        public async Task VehicleFormViewModel_ShouldBeInvalid_WhenPurchasePriceIsNegative()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             vehicule.PurchasePrice = -5600;
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
@@ -195,10 +195,10 @@ namespace ExpressVoitures.Tests.ViewModels
 
 
         [Fact]
-        public async Task VehicleViewModel_ShouldBeValid_WhenInputIsValid()
+        public async Task VehicleFormViewModel_ShouldBeValid_WhenInputIsValid()
         {
             //Arrange
-            VehicleViewModel vehicule = CreateValidVehicleViewModel();
+            VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
 
@@ -212,13 +212,13 @@ namespace ExpressVoitures.Tests.ViewModels
         }
 
 
-        private VehicleViewModel CreateValidVehicleViewModel()
-        {
-            return new VehicleViewModel()
+        private VehicleFormViewModel CreateValidVehicleFormViewModel()
+        {           
+            return new VehicleFormViewModel()
             {
                 VINCode = "VF123456789876543",
                 Year = DateTime.Now.Year,
-                TrimID = 1,
+                SelectedTrimID = 1,
                 PurchaseDate = new DateOnly(2026, 3, 15),
                 PurchasePrice = 5600
 

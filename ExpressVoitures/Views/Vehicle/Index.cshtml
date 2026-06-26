@@ -59,8 +59,8 @@
                     @Html.DisplayFor(model => item.SaleDate)
                 </td>              
                 <td>
-                    <a asp-action="Edit" asp-route-id="@item">Modifier</a><br />                   
-                    <a asp-action="Delete" asp-route-id="@item">Supprimer</a>
+                    <a asp-action="Edit" asp-route-vinCode="@item.VINCode">Modifier</a><br />
+                    <a asp-action="Delete" asp-route-id="@item.VINCode">Supprimer</a>
 
                 </td>
             </tr>            
