@@ -22,7 +22,7 @@ namespace ExpressVoitures.Models.ViewModels
             _vehicle = vehicle;
 
             VINCode = vehicle?.VINCode ?? string.Empty;
-            Year = vehicle?.Year;
+            Year = vehicle?.Year > 0 ? vehicle?.Year : null;            
             PurchaseDate = vehicle?.VehicleFile?.PurchaseDate;
             PurchasePrice = vehicle?.VehicleFile?.PurchasePrice;
             RepairDetails = vehicle?.VehicleFile?.RepairDetails;
@@ -46,7 +46,7 @@ namespace ExpressVoitures.Models.ViewModels
 
         [Required(ErrorMessage = "Année obligatoire")]
         [VehicleYearValidationAttribute]
-        [Display(Name = "Année")]
+        [Display(Name = "Année")]        
         public int? Year { get; set; }
 
         #region Gestion de la finition

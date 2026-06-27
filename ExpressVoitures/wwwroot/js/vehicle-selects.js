@@ -1,5 +1,5 @@
 ﻿$(
-    function () {
+    function () {        
         //Gestion du changement de marque
         $("#SelectedBrandID").on("change", function () {
             let brandId = $(this).val();
@@ -52,5 +52,20 @@
             )
         })
 
-    }
+    }    
 );
+
+window.addEventListener("load", function () {
+
+    //Activation/Désactivation du select gérant les modèles selon selection de la marque
+    if ($("#SelectedBrandID").val() != "")
+        $("#SelectedModelID").prop("disabled", false);
+    else
+        $("#SelectedModelID").prop("disabled", true);
+
+    //Activation/Désactivation du select gérant les finitions selon selection du modèle
+    if ($("#SelectedModelID").val() != "")
+        $("#SelectedTrimID").prop("disabled", false);
+    else
+        $("#SelectedTrimID").prop("disabled", true);
+})

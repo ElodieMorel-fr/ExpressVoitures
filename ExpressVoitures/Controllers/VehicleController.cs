@@ -8,14 +8,20 @@ namespace ExpressVoitures.Controllers
     public class VehicleController : Controller
     {
         private readonly IVehicleService _vehicleService;
+        private readonly IBrandService _brandService;
+        private readonly IModelService _modelService;
+        private readonly ITrimService _trimService;
 
-        public VehicleController(IVehicleService vehicleService)
+        public VehicleController(IVehicleService vehicleService, IBrandService brandService, IModelService modelService, ITrimService trimService)
         {
             _vehicleService = vehicleService;
-                
+            _brandService = brandService;
+            _modelService = modelService;
+            _trimService = trimService;
+
         }
 
-       [HttpGet]
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             List<Vehicle> vehicles = await _vehicleService.GetAllVehiclesInInventoryAsync();
@@ -25,20 +31,45 @@ namespace ExpressVoitures.Controllers
             return View(vehicleViewModels);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            var vehicle = new Vehicle();
+            IEnumerable<Brand> brands = await _brandService.GetAllAsync();
+            return View(new VehicleFormViewModel(vehicle, brands, null, null));
+        }
 
         [HttpPost]
         public async Task<IActionResult> Create(VehicleFormViewModel vehiculeToCreate)
-        {
-            Vehicle? createdVehicle = null;
+        {            
             if (ModelState.IsValid)
             {
                 Vehicle newVehicle = MapToVehicleEntity(vehiculeToCreate);
-                createdVehicle = await _vehicleService.CreateAsync(newVehicle);
-                return Ok(createdVehicle);
+                try
+                {
+                    await _vehicleService.CreateAsync(newVehicle);
+                    TempData["Success"] = "Le véhicule a été créé avec succès";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+
+                }
+
             }
+            
+            IEnumerable<Brand> brands = await _brandService.GetAllAsync();
+            IEnumerable<Model>? models = null;
+            if (vehiculeToCreate.SelectedBrandID is not null)
+                models = await _modelService.GetByBrandIDAsync(vehiculeToCreate.SelectedBrandID.Value);
+            IEnumerable<Trim>? trims = null;
+            if (vehiculeToCreate.SelectedModelID is not null)
+                trims = await _trimService.GetByModelIDAsync(vehiculeToCreate.SelectedModelID.Value);
+            vehiculeToCreate.LoadSelectLists(brands, models, trims);
 
-            return BadRequest(ModelState);
-
+            return View(nameof(Create), vehiculeToCreate);
+                       
         }
 
 
@@ -98,7 +129,7 @@ namespace ExpressVoitures.Controllers
                 vehicle.VehicleFile.PurchasePrice = vehicleViewModel.PurchasePrice.Value;
 
             return vehicle;
-            
+
         }
 
         private Vehicle MapToVehicleEntity(VehicleFormViewModel vehicleFormViewModel)

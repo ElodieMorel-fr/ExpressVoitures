@@ -48,5 +48,11 @@ namespace ExpressVoitures.Models.Services
 
             return true;
         }
+
+        public async Task<IEnumerable<Brand>> GetAllAsync()
+        {
+            return (await _unitOfWork.BrandRepository.GetAllAsync()).OrderBy(b => b.BrandName);
+
+        }
     }
 }
