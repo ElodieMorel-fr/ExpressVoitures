@@ -1,6 +1,7 @@
 ﻿using ExpressVoitures.Models.Entities;
 using ExpressVoitures.Models.Services;
 using ExpressVoitures.Models.ViewModels;
+using ExpressVoitures.Models.ViewModels.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExpressVoitures.Controllers
@@ -36,7 +37,7 @@ namespace ExpressVoitures.Controllers
         {
             var vehicle = new Vehicle();
             IEnumerable<Brand> brands = await _brandService.GetAllAsync();
-            return View(new VehicleFormViewModel(vehicle, brands, null, null));
+            return View("CreateEdit",new VehicleFormViewModel(vehicle, brands, null, null));
         }
 
         [HttpPost]
@@ -58,20 +59,33 @@ namespace ExpressVoitures.Controllers
                 }
 
             }
-            
-            IEnumerable<Brand> brands = await _brandService.GetAllAsync();
-            IEnumerable<Model>? models = null;
-            if (vehiculeToCreate.SelectedBrandID is not null)
-                models = await _modelService.GetByBrandIDAsync(vehiculeToCreate.SelectedBrandID.Value);
-            IEnumerable<Trim>? trims = null;
-            if (vehiculeToCreate.SelectedModelID is not null)
-                trims = await _trimService.GetByModelIDAsync(vehiculeToCreate.SelectedModelID.Value);
-            vehiculeToCreate.LoadSelectLists(brands, models, trims);
 
-            return View(nameof(Create), vehiculeToCreate);
+            await LoadSelectListsAsync(vehiculeToCreate);
+            return View("CreateEdit", vehiculeToCreate);
                        
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(string vinCode)
+        {
+            if (string.IsNullOrWhiteSpace(vinCode))
+            {
+                TempData["Error"] = "Modification impossible : l'identifiant (code VIN) n'a pas été fourni!";
+                return RedirectToAction(nameof(Index));
+            }                
+           
+            Vehicle? vehicle = await _vehicleService.GetByVINCodeAsync(vinCode);
+            if (vehicle is null)
+            {
+                TempData["Error"] = $"Le véhicule n'a pas été trouvée en base (code VIN : {vinCode})";
+                return RedirectToAction(nameof(Index));
+            }               
+            
+            IEnumerable<Brand> brands = await _brandService.GetAllAsync();
+            IEnumerable<Model> models = await _modelService.GetByBrandIDAsync(vehicle.Trim.Model.BrandID);
+            IEnumerable<Trim> trims = await _trimService.GetByModelIDAsync(vehicle.Trim.ModelID);
+            return View("CreateEdit",new VehicleFormViewModel(vehicle, brands, models, trims,FormAction.Edit));
+        }
 
         [HttpPost]
         public async Task<IActionResult> Edit(VehicleFormViewModel vehiculeToUpdate)
@@ -79,12 +93,22 @@ namespace ExpressVoitures.Controllers
             Vehicle? updatedVehicle = null;
             if (ModelState.IsValid)
             {
-                Vehicle vehicleWithUpdate = MapToVehicleEntity(vehiculeToUpdate);
-                updatedVehicle = await _vehicleService.UpdateAsync(vehicleWithUpdate);
-                return Ok(updatedVehicle);
+                try
+                {
+                    Vehicle vehicleWithUpdate = MapToVehicleEntity(vehiculeToUpdate);
+                    updatedVehicle = await _vehicleService.UpdateAsync(vehicleWithUpdate);
+                    TempData["Success"] = "Le véhicule a été modifié avec succès";
+                    return RedirectToAction(nameof(Index));                    
+                }
+                catch (Exception ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
+                
             }
 
-            return BadRequest(ModelState);
+            await LoadSelectListsAsync(vehiculeToUpdate);
+            return View("CreateEdit", vehiculeToUpdate);
 
         }
 
@@ -155,6 +179,18 @@ namespace ExpressVoitures.Controllers
             if (vehicleFormViewModel.PurchasePrice != null)
                 vehicle.VehicleFile.PurchasePrice = vehicleFormViewModel.PurchasePrice.Value;
             return vehicle;
+        }
+
+        private async Task LoadSelectListsAsync(VehicleFormViewModel vehicleFormViewModel)
+        {
+            IEnumerable<Brand> brands = await _brandService.GetAllAsync();
+            IEnumerable<Model>? models = null;
+            if (vehicleFormViewModel.SelectedBrandID is not null)
+                models = await _modelService.GetByBrandIDAsync(vehicleFormViewModel.SelectedBrandID.Value);
+            IEnumerable<Trim>? trims = null;
+            if (vehicleFormViewModel.SelectedModelID is not null)
+                trims = await _trimService.GetByModelIDAsync(vehicleFormViewModel.SelectedModelID.Value);
+            vehicleFormViewModel.LoadSelectLists(brands, models, trims);
         }
 
     }

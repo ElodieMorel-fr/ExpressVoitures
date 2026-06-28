@@ -1,5 +1,6 @@
 ﻿using ExpressVoitures.Models.Entities;
 using ExpressVoitures.Models.Validation;
+using ExpressVoitures.Models.ViewModels.Enums;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
@@ -7,7 +8,7 @@ namespace ExpressVoitures.Models.ViewModels
 {
     public class VehicleFormViewModel
     {
-        private Vehicle? _vehicle = null;
+        private Vehicle? _vehicle = null;        
 
         public VehicleFormViewModel()
         {
@@ -17,9 +18,10 @@ namespace ExpressVoitures.Models.ViewModels
             Trims = new List<SelectListItem>();
         }
 
-        public VehicleFormViewModel(Vehicle? vehicle, IEnumerable<Brand> brands, IEnumerable<Model>? models, IEnumerable<Trim>? trims) : this()
+        public VehicleFormViewModel(Vehicle? vehicle, IEnumerable<Brand> brands, IEnumerable<Model>? models, IEnumerable<Trim>? trims, FormAction formAction = FormAction.Create) : this()
         {
             _vehicle = vehicle;
+            FormAction = formAction;
 
             VINCode = vehicle?.VINCode ?? string.Empty;
             Year = vehicle?.Year > 0 ? vehicle?.Year : null;            
@@ -37,7 +39,9 @@ namespace ExpressVoitures.Models.ViewModels
                         
             LoadSelectLists(brands, models, trims);
 
-        }
+        }        
+
+        public FormAction FormAction { get; init; }
 
         [Required(ErrorMessage = "Code VIN obligatoire")]
         [StringLength(17, MinimumLength = 17, ErrorMessage = "Le code VIN doit contenir 17 caractères")]

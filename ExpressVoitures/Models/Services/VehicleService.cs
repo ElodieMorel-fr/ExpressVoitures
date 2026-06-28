@@ -122,6 +122,11 @@ namespace ExpressVoitures.Models.Services
 
         }
 
+        public async Task<Vehicle?> GetByVINCodeAsync(string vin)
+        {
+            return await _unitOfWork.VehicleRepository.GetByVINCodeAsync(vin);
+        }
+
         #region Private methods
 
         private async Task<Trim> GetTrim(int TrimID)
