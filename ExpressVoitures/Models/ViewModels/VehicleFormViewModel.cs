@@ -26,10 +26,10 @@ namespace ExpressVoitures.Models.ViewModels
             VINCode = vehicle?.VINCode ?? string.Empty;
             Year = vehicle?.Year > 0 ? vehicle?.Year : null;            
             PurchaseDate = vehicle?.VehicleFile?.PurchaseDate;
-            PurchasePrice = vehicle?.VehicleFile?.PurchasePrice;
+            PurchasePrice = vehicle?.VehicleFile?.PurchasePrice.ToString();
             RepairDetails = vehicle?.VehicleFile?.RepairDetails;
             SaleAvailabilityDate = vehicle?.VehicleFile?.SaleAvailabilityDate;
-            RepairCost = vehicle?.VehicleFile?.RepairCost;
+            RepairCost = vehicle?.VehicleFile?.RepairCost.ToString();
             SaleDate = vehicle?.VehicleFile?.SaleDate;
             VehicleFileID = vehicle?.VehicleFile?.VehicleFileID ?? 0;
             SelectedTrimID = vehicle?.TrimID;
@@ -41,7 +41,7 @@ namespace ExpressVoitures.Models.ViewModels
 
         }        
 
-        public FormAction FormAction { get; init; }
+        public FormAction FormAction { get; internal set; }
 
         [Required(ErrorMessage = "Code VIN obligatoire")]
         [StringLength(17, MinimumLength = 17, ErrorMessage = "Le code VIN doit contenir 17 caractères")]
@@ -49,6 +49,7 @@ namespace ExpressVoitures.Models.ViewModels
         public string VINCode { get; set; }
 
         [Required(ErrorMessage = "Année obligatoire")]
+        [Range(1900,2100, ErrorMessage ="Année incorrecte'")]
         [VehicleYearValidationAttribute]
         [Display(Name = "Année")]        
         public int? Year { get; set; }
@@ -68,18 +69,19 @@ namespace ExpressVoitures.Models.ViewModels
         public DateOnly? PurchaseDate { get; set; }
 
 
-        [Required(ErrorMessage = "Prix d'achat obligatoire")]
-        [DisplayFormat(DataFormatString = "{0:C2}", ApplyFormatInEditMode = false)]
+        [Required(ErrorMessage = "Prix d'achat obligatoire")]                
+        [DecimalByCultureAttribute(ErrorMessage = "Prix d'achat incorrecte")]
         [NotNegativeValidationAttribute(ErrorMessage = "Le prix d'achat ne peut pas être négatif")]
         [Display(Name = "Prix d'achat")]
-        public decimal? PurchasePrice { get; set; }
+        public string? PurchasePrice { get; set; }
 
         [Display(Name = "Réparations")]
         public string? RepairDetails { get; set; }
 
-        [Display(Name = "Coûts de réparation")]
-        [DisplayFormat(DataFormatString = "{0:C2}", ApplyFormatInEditMode = false)]
-        public decimal? RepairCost { get; set; }
+        [Display(Name = "Coûts de réparation")]        
+        [DecimalByCultureAttribute(ErrorMessage = "Coûts de réparation incorrecte")]
+        [NotNegativeValidationAttribute(ErrorMessage = "Le coût de réparation ne peut pas être négatif")]
+        public string? RepairCost { get; set; }
 
         [Display(Name = "Date de disponibilité à la vente")]
         public DateOnly? SaleAvailabilityDate { get; set; }

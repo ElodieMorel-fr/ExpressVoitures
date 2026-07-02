@@ -8,9 +8,13 @@ namespace ExpressVoitures.Models.Validation
         {
             if (value != null)
             {
-                if (value is decimal decimalValue)
+                if(decimal.TryParse(value.ToString(), out decimal decimalValue))
+                {
                     if (decimalValue < 0)
                         return new ValidationResult(ErrorMessage);
+                }                   
+                else
+                    return new ValidationResult("Format incorrecte");
 
             }
 

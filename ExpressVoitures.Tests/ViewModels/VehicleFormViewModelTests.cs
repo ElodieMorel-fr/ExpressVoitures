@@ -180,7 +180,7 @@ namespace ExpressVoitures.Tests.ViewModels
         {
             //Arrange
             VehicleFormViewModel vehicule = CreateValidVehicleFormViewModel();
-            vehicule.PurchasePrice = -5600;
+            vehicule.PurchasePrice = "-5600";
             var validationContext = new ValidationContext(vehicule);
             var validationResults = new List<ValidationResult>();
 
@@ -220,7 +220,7 @@ namespace ExpressVoitures.Tests.ViewModels
                 Year = DateTime.Now.Year,
                 SelectedTrimID = 1,
                 PurchaseDate = new DateOnly(2026, 3, 15),
-                PurchasePrice = 5600
+                PurchasePrice = "5600"
 
             };
         }

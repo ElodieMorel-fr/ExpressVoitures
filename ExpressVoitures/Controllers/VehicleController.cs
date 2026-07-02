@@ -59,7 +59,7 @@ namespace ExpressVoitures.Controllers
                 }
 
             }
-
+            vehiculeToCreate.FormAction = FormAction.Create;
             await LoadSelectListsAsync(vehiculeToCreate);
             return View("CreateEdit", vehiculeToCreate);
                        
@@ -107,6 +107,7 @@ namespace ExpressVoitures.Controllers
                 
             }
 
+            vehiculeToUpdate.FormAction = FormAction.Edit;
             await LoadSelectListsAsync(vehiculeToUpdate);
             return View("CreateEdit", vehiculeToUpdate);
 
@@ -157,15 +158,14 @@ namespace ExpressVoitures.Controllers
         }
 
         private Vehicle MapToVehicleEntity(VehicleFormViewModel vehicleFormViewModel)
-        {
+        {            
             Vehicle vehicle = new Vehicle()
             {
-                VINCode = vehicleFormViewModel.VINCode,
+                VINCode = vehicleFormViewModel.VINCode,               
                 VehicleFile = new VehicleFile()
                 {
                     VINCode = vehicleFormViewModel.VINCode,
-                    RepairDetails = vehicleFormViewModel.RepairDetails,
-                    RepairCost = vehicleFormViewModel.RepairCost,
+                    RepairDetails = vehicleFormViewModel.RepairDetails,                    
                     SaleAvailabilityDate = vehicleFormViewModel.SaleAvailabilityDate,
                     SaleDate = vehicleFormViewModel.SaleDate
                 }
@@ -176,8 +176,10 @@ namespace ExpressVoitures.Controllers
                 vehicle.TrimID = vehicleFormViewModel.SelectedTrimID.Value;
             if (vehicleFormViewModel.PurchaseDate != null)
                 vehicle.VehicleFile.PurchaseDate = vehicleFormViewModel.PurchaseDate.Value;
-            if (vehicleFormViewModel.PurchasePrice != null)
-                vehicle.VehicleFile.PurchasePrice = vehicleFormViewModel.PurchasePrice.Value;
+            if (!string.IsNullOrEmpty(vehicleFormViewModel.PurchasePrice) && decimal.TryParse(vehicleFormViewModel.PurchasePrice, out decimal price))
+                vehicle.VehicleFile.PurchasePrice = price;
+            if (!string.IsNullOrEmpty(vehicleFormViewModel.RepairCost) && decimal.TryParse(vehicleFormViewModel.RepairCost, out decimal cost))
+                vehicle.VehicleFile.PurchasePrice = cost;
             return vehicle;
         }
 
