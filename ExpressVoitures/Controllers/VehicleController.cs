@@ -12,14 +12,15 @@ namespace ExpressVoitures.Controllers
         private readonly IBrandService _brandService;
         private readonly IModelService _modelService;
         private readonly ITrimService _trimService;
+        private readonly IPricingService _pricingService;
 
-        public VehicleController(IVehicleService vehicleService, IBrandService brandService, IModelService modelService, ITrimService trimService)
+        public VehicleController(IVehicleService vehicleService, IBrandService brandService, IModelService modelService, ITrimService trimService, IPricingService pricingService)
         {
             _vehicleService = vehicleService;
             _brandService = brandService;
             _modelService = modelService;
             _trimService = trimService;
-
+            _pricingService = pricingService;
         }
 
         [HttpGet]
@@ -128,6 +129,18 @@ namespace ExpressVoitures.Controllers
 
         }
 
+        #region AJAX
+        [HttpGet]
+        public IActionResult GetSalePrice(string purchasePrice, string repairCost)
+        {   
+            decimal? salePrice = _pricingService.GetSalePrice(purchasePrice, repairCost);
+            return Json(salePrice is not null ? salePrice.ToString() : string.Empty);
+
+        }
+        #endregion
+
+        #region private methods
+
         private Vehicle MapToVehicleEntity(VehicleViewModel vehicleViewModel)
         {
             Vehicle vehicle = new Vehicle()
@@ -179,7 +192,7 @@ namespace ExpressVoitures.Controllers
             if (!string.IsNullOrEmpty(vehicleFormViewModel.PurchasePrice) && decimal.TryParse(vehicleFormViewModel.PurchasePrice, out decimal price))
                 vehicle.VehicleFile.PurchasePrice = price;
             if (!string.IsNullOrEmpty(vehicleFormViewModel.RepairCost) && decimal.TryParse(vehicleFormViewModel.RepairCost, out decimal cost))
-                vehicle.VehicleFile.PurchasePrice = cost;
+                vehicle.VehicleFile.RepairCost = cost;
             return vehicle;
         }
 
@@ -194,6 +207,8 @@ namespace ExpressVoitures.Controllers
                 trims = await _trimService.GetByModelIDAsync(vehicleFormViewModel.SelectedModelID.Value);
             vehicleFormViewModel.LoadSelectLists(brands, models, trims);
         }
+
+        #endregion
 
     }
 }

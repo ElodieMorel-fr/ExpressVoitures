@@ -28,6 +28,7 @@ builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IVehicleFileRepository, VehicleFileRepository>();
 builder.Services.AddScoped<IListingRepository, ListingRepository>();
 builder.Services.AddScoped<IListingService, ListingService>();
+builder.Services.AddSingleton<IPricingService, PricingService>();
 
 var app = builder.Build();
 
