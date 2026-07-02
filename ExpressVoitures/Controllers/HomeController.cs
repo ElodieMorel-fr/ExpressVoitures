@@ -18,9 +18,9 @@ namespace ExpressVoitures.Controllers
             return View();
         }
 
-        public IActionResult Privacy()
+        public IActionResult Inventory()
         {
-            return View();
+            return RedirectToAction("index", "vehicle");
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
