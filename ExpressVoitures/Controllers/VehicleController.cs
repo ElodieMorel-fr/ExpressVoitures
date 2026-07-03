@@ -28,7 +28,7 @@ namespace ExpressVoitures.Controllers
         {
             List<Vehicle> vehicles = await _vehicleService.GetAllVehiclesInInventoryAsync();
             List<VehicleViewModel> vehicleViewModels = new List<VehicleViewModel>();
-            vehicles.ForEach(v => vehicleViewModels.Add(new VehicleViewModel(v)));
+            vehicles.ForEach(v => vehicleViewModels.Add(new VehicleViewModel(v, _pricingService.GetSalePrice(v.VehicleFile?.PurchasePrice, v.VehicleFile?.RepairCost))));
 
             return View(vehicleViewModels);
         }
@@ -61,6 +61,7 @@ namespace ExpressVoitures.Controllers
 
             }
             vehiculeToCreate.FormAction = FormAction.Create;
+            vehiculeToCreate.SalePrice = _pricingService.GetSalePrice(vehiculeToCreate.PurchasePrice??string.Empty, vehiculeToCreate.RepairCost??string.Empty);
             await LoadSelectListsAsync(vehiculeToCreate);
             return View("CreateEdit", vehiculeToCreate);
                        
@@ -85,7 +86,8 @@ namespace ExpressVoitures.Controllers
             IEnumerable<Brand> brands = await _brandService.GetAllAsync();
             IEnumerable<Model> models = await _modelService.GetByBrandIDAsync(vehicle.Trim.Model.BrandID);
             IEnumerable<Trim> trims = await _trimService.GetByModelIDAsync(vehicle.Trim.ModelID);
-            return View("CreateEdit",new VehicleFormViewModel(vehicle, brands, models, trims,FormAction.Edit));
+            decimal? salePrice = _pricingService.GetSalePrice(vehicle.VehicleFile?.PurchasePrice, vehicle.VehicleFile?.RepairCost);
+            return View("CreateEdit",new VehicleFormViewModel(vehicle, brands, models, trims,FormAction.Edit, salePrice));
         }
 
         [HttpPost]
@@ -109,6 +111,7 @@ namespace ExpressVoitures.Controllers
             }
 
             vehiculeToUpdate.FormAction = FormAction.Edit;
+            vehiculeToUpdate.SalePrice = _pricingService.GetSalePrice(vehiculeToUpdate.PurchasePrice ?? string.Empty, vehiculeToUpdate.RepairCost ?? string.Empty);
             await LoadSelectListsAsync(vehiculeToUpdate);
             return View("CreateEdit", vehiculeToUpdate);
 

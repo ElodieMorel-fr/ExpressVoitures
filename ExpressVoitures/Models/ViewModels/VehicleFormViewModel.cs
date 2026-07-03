@@ -18,7 +18,7 @@ namespace ExpressVoitures.Models.ViewModels
             Trims = new List<SelectListItem>();
         }
 
-        public VehicleFormViewModel(Vehicle? vehicle, IEnumerable<Brand> brands, IEnumerable<Model>? models, IEnumerable<Trim>? trims, FormAction formAction = FormAction.Create) : this()
+        public VehicleFormViewModel(Vehicle? vehicle, IEnumerable<Brand> brands, IEnumerable<Model>? models, IEnumerable<Trim>? trims, FormAction formAction = FormAction.Create, decimal? salePrice=null) : this()
         {
             _vehicle = vehicle;
             FormAction = formAction;
@@ -35,7 +35,7 @@ namespace ExpressVoitures.Models.ViewModels
             SelectedTrimID = vehicle?.TrimID;
             SelectedModelID = vehicle?.Trim?.Model?.ModelID;
             SelectedBrandID = vehicle?.Trim?.Model?.Brand?.BrandID;
-            SalePrice = vehicle?.VehicleFile?.SalePrice;
+            SalePrice = salePrice;
                         
             LoadSelectLists(brands, models, trims);
 
@@ -110,7 +110,7 @@ namespace ExpressVoitures.Models.ViewModels
 
         [Display(Name = "Prix de vente")]
         [DisplayFormat(DataFormatString = "{0:C2}")]
-        public decimal? SalePrice { get; private set; }
+        public decimal? SalePrice { get; internal set; }
 
 
         public void LoadSelectLists(IEnumerable<Brand> brands, IEnumerable<Model>? models, IEnumerable<Trim>? trims)

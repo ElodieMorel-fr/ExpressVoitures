@@ -7,7 +7,7 @@ namespace ExpressVoitures.Models.ViewModels
     {
         private Vehicle _vehicle;
 
-        public VehicleViewModel(Vehicle vehicle)
+        public VehicleViewModel(Vehicle vehicle, decimal? salePrice = null)
         {
             _vehicle = vehicle;            
             
@@ -24,7 +24,7 @@ namespace ExpressVoitures.Models.ViewModels
             TrimName = vehicle.Trim?.TrimName ?? string.Empty;
             ModelName = vehicle.Trim?.Model?.ModelName ?? string.Empty;
             BrandName = vehicle.Trim?.Model?.Brand?.BrandName?? string.Empty;
-            SalePrice = vehicle.VehicleFile?.SalePrice??null;
+            SalePrice = salePrice;
            
         }
 

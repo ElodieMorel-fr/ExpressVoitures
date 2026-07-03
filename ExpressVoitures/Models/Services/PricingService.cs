@@ -4,8 +4,11 @@ namespace ExpressVoitures.Models.Services
 {
     public class PricingService : IPricingService
     {
-        public decimal GetSalePrice(decimal purchasePrice, decimal repairCost)
+        public decimal? GetSalePrice(decimal? purchasePrice, decimal? repairCost)
         {
+            if (purchasePrice is null || repairCost is null)
+                return null;
+
             return purchasePrice + repairCost + 500;
         }
 
