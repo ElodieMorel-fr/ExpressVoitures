@@ -117,18 +117,52 @@ namespace ExpressVoitures.Controllers
 
         }
 
-        [HttpPost]
-        public async Task<IActionResult> DeleteConfirmed(VehicleViewModel vehicle)
+        [HttpGet]
+        public async Task<IActionResult> Delete(string vinCode)
         {
-            bool? isDeletedVehicle = null;
-            if (ModelState.IsValid)
+            if (string.IsNullOrWhiteSpace(vinCode))
             {
-                Vehicle vehiculeToRemove = MapToVehicleEntity(vehicle);
-                isDeletedVehicle = await _vehicleService.DeleteAsync(vehiculeToRemove);
-                return Ok(isDeletedVehicle);
+                TempData["Error"] = "Suppression impossible : l'identifiant (code VIN) n'a pas été fourni!";
+                return RedirectToAction(nameof(Index));
             }
 
-            return BadRequest(ModelState);
+            Vehicle? vehicle = await _vehicleService.GetByVINCodeAsync(vinCode);
+            if (vehicle is null)
+            {
+                TempData["Error"] = $"Le véhicule n'a pas été trouvé en base (code VIN : {vinCode})";
+                return RedirectToAction(nameof(Index));
+            }
+
+            decimal? salePrice = _pricingService.GetSalePrice(vehicle.VehicleFile?.PurchasePrice, vehicle.VehicleFile?.RepairCost);
+            return View("Delete", new VehicleViewModel(vehicle, salePrice));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(string vinCode)
+        {
+            bool? isDeletedVehicle = null;
+            if (string.IsNullOrWhiteSpace(vinCode))
+            {
+                TempData["Error"] = "Suppression impossible : l'identifiant (code VIN) n'a pas été fourni!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            Vehicle? vehiculeToRemove = await _vehicleService.GetByVINCodeAsync(vinCode);
+            if (vehiculeToRemove is null)
+            {
+                TempData["Error"] = $"Le véhicule n'a pas été trouvé en base (code VIN : {vinCode})";
+                return RedirectToAction(nameof(Index));
+            }
+                        
+            isDeletedVehicle = await _vehicleService.DeleteAsync(vehiculeToRemove);
+            if(isDeletedVehicle is true)
+                TempData["Success"] = $"Le véhicule {vinCode} a été supprimé avec succès";
+            else
+                TempData["Error"] = "Le véhicule n'a pas pu être supprimé!";
+
+            return RedirectToAction(nameof(Index));
+            
+            
 
         }
 

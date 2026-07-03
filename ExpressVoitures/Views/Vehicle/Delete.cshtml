@@ -1,0 +1,111 @@
+@model ExpressVoitures.Models.ViewModels.VehicleViewModel
+
+@{
+    ViewData["Title"] = "Suppression";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<h3>Etes vous certain(e) de vouloire supprimer cette voiture ?</h3>
+<br />
+<div>    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.VINCode)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.VINCode)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-3">
+            @Html.DisplayNameFor(model => model.Year)
+        </dt>
+        <dd class = "col-sm-9">
+            @Html.DisplayFor(model => model.Year)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.BrandName)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.BrandName)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.ModelName)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ModelName)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.TrimName)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.TrimName)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.PurchaseDate)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.PurchaseDate)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.PurchasePrice)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.PurchasePrice)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.RepairDetails)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.RepairDetails)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.SaleAvailabilityDate)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.SaleAvailabilityDate)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.SalePrice)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.SalePrice)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.SaleDate)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.SaleDate)
+        </dd>
+    </dl>
+
+   
+    <div class="text-center mt-4">
+        <form asp-action="DeleteConfirmed">
+            <input type="hidden" asp-for="VINCode" />        
+            <input type="submit" value="Supprimer" class="btn btn-danger text-center mb-5"  />
+        </form>    
+    </div>
+    <a asp-action="Index">Retour</a>
+    
+</div>
