@@ -8,8 +8,6 @@ namespace ExpressVoitures.Models.ViewModels
 {
     public class VehicleFormViewModel
     {
-        private Vehicle? _vehicle = null;        
-
         public VehicleFormViewModel()
         {
             VINCode = string.Empty;
@@ -19,8 +17,7 @@ namespace ExpressVoitures.Models.ViewModels
         }
 
         public VehicleFormViewModel(Vehicle? vehicle, IEnumerable<Brand> brands, IEnumerable<Model>? models, IEnumerable<Trim>? trims, FormAction formAction = FormAction.Create, decimal? salePrice=null) : this()
-        {
-            _vehicle = vehicle;
+        {            
             FormAction = formAction;
 
             VINCode = vehicle?.VINCode ?? string.Empty;
@@ -68,7 +65,6 @@ namespace ExpressVoitures.Models.ViewModels
         [Display(Name = "Date d'achat")]
         public DateOnly? PurchaseDate { get; set; }
 
-
         [Required(ErrorMessage = "Prix d'achat obligatoire")]                
         [DecimalByCultureAttribute(ErrorMessage = "Prix d'achat incorrecte")]
         [NotNegativeValidationAttribute(ErrorMessage = "Le prix d'achat ne peut pas être négatif")]
@@ -112,7 +108,6 @@ namespace ExpressVoitures.Models.ViewModels
         [DisplayFormat(DataFormatString = "{0:C2}")]
         public decimal? SalePrice { get; internal set; }
 
-
         public void LoadSelectLists(IEnumerable<Brand> brands, IEnumerable<Model>? models, IEnumerable<Trim>? trims)
         {
             LoadBrands(brands);
@@ -140,7 +135,6 @@ namespace ExpressVoitures.Models.ViewModels
                 }
             }
         }
-
         private void LoadTrims(IEnumerable<Trim>? trims)
         {
 
@@ -153,7 +147,6 @@ namespace ExpressVoitures.Models.ViewModels
                 }
             }
         }
-
 
     }
 }

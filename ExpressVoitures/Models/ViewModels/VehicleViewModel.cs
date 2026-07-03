@@ -5,12 +5,8 @@ namespace ExpressVoitures.Models.ViewModels
 {
     public class VehicleViewModel
     {
-        private Vehicle _vehicle;
-
         public VehicleViewModel(Vehicle vehicle, decimal? salePrice = null)
-        {
-            _vehicle = vehicle;            
-            
+        {                        
             VINCode = vehicle.VINCode??string.Empty;
             Year = vehicle.Year;
             TrimID = vehicle.TrimID;
@@ -24,8 +20,7 @@ namespace ExpressVoitures.Models.ViewModels
             TrimName = vehicle.Trim?.TrimName ?? string.Empty;
             ModelName = vehicle.Trim?.Model?.ModelName ?? string.Empty;
             BrandName = vehicle.Trim?.Model?.Brand?.BrandName?? string.Empty;
-            SalePrice = salePrice;
-           
+            SalePrice = salePrice;           
         }
 
 
@@ -39,7 +34,6 @@ namespace ExpressVoitures.Models.ViewModels
 
         [Display(Name = "Date d'achat")]        
         public DateOnly? PurchaseDate { get; set; }
-
 
         [DisplayFormat(DataFormatString ="{0:C2}", ApplyFormatInEditMode = false)]
         [Display(Name = "Prix d'achat")]
