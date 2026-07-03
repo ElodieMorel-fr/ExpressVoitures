@@ -50,7 +50,7 @@ namespace ExpressVoitures.Controllers
                 try
                 {
                     await _vehicleService.CreateAsync(newVehicle);
-                    TempData["Success"] = "Le véhicule a été créé avec succès";
+                    TempData["Success"] = "La voiture a été créée avec succès";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (Exception ex)
@@ -79,7 +79,7 @@ namespace ExpressVoitures.Controllers
             Vehicle? vehicle = await _vehicleService.GetByVINCodeAsync(vinCode);
             if (vehicle is null)
             {
-                TempData["Error"] = $"Le véhicule n'a pas été trouvée en base (code VIN : {vinCode})";
+                TempData["Error"] = $"La voiture n'a pas été trouvée en base (code VIN : {vinCode})";
                 return RedirectToAction(nameof(Index));
             }               
             
@@ -100,7 +100,7 @@ namespace ExpressVoitures.Controllers
                 {
                     Vehicle vehicleWithUpdate = MapToVehicleEntity(vehiculeToUpdate);
                     updatedVehicle = await _vehicleService.UpdateAsync(vehicleWithUpdate);
-                    TempData["Success"] = "Le véhicule a été modifié avec succès";
+                    TempData["Success"] = "La voiture a été modifiée avec succès";
                     return RedirectToAction(nameof(Index));                    
                 }
                 catch (Exception ex)
@@ -129,7 +129,7 @@ namespace ExpressVoitures.Controllers
             Vehicle? vehicle = await _vehicleService.GetByVINCodeAsync(vinCode);
             if (vehicle is null)
             {
-                TempData["Error"] = $"Le véhicule n'a pas été trouvé en base (code VIN : {vinCode})";
+                TempData["Error"] = $"La voiture n'a pas été trouvée en base (code VIN : {vinCode})";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -150,15 +150,15 @@ namespace ExpressVoitures.Controllers
             Vehicle? vehiculeToRemove = await _vehicleService.GetByVINCodeAsync(vinCode);
             if (vehiculeToRemove is null)
             {
-                TempData["Error"] = $"Le véhicule n'a pas été trouvé en base (code VIN : {vinCode})";
+                TempData["Error"] = $"La voiture n'a pas été trouvée en base (code VIN : {vinCode})";
                 return RedirectToAction(nameof(Index));
             }
                         
             isDeletedVehicle = await _vehicleService.DeleteAsync(vehiculeToRemove);
             if(isDeletedVehicle is true)
-                TempData["Success"] = $"Le véhicule {vinCode} a été supprimé avec succès";
+                TempData["Success"] = $"La voiture {vinCode} a été supprimée avec succès";
             else
-                TempData["Error"] = "Le véhicule n'a pas pu être supprimé!";
+                TempData["Error"] = "La voiture n'a pas pu être supprimée!";
 
             return RedirectToAction(nameof(Index));
             

@@ -16,13 +16,13 @@ namespace ExpressVoitures.Models.Services
         public async Task<Vehicle> CreateAsync(Vehicle vehicle)
         {
             if (vehicle == null)
-                throw new InvalidOperationException("Impossible de créer le véhicule : vehicle est null!");
+                throw new InvalidOperationException("Impossible de créer la voiture : vehicle est null!");
             else if(vehicle.VINCode.IsNullOrEmpty())
-                throw new InvalidOperationException("Impossible de créer le véhicule car le code VIN n'est pas renseigné!");
+                throw new InvalidOperationException("Impossible de créer la voiture car le code VIN n'est pas renseigné!");
 
             var vehicleWithSameVINCode = await _unitOfWork.VehicleRepository.GetByVINCodeAsync(vehicle.VINCode);
             if(vehicleWithSameVINCode != null)
-                throw new InvalidOperationException($"Impossible de créer le véhicule car le code VIN {vehicle.VINCode} existe déjà pour un autre véhicule!");
+                throw new InvalidOperationException($"Impossible de créer la voiture car le code VIN {vehicle.VINCode} existe déjà pour un autre véhicule!");
 
             //Récupération de la finition, du modèle et de la marque          
             try
@@ -35,7 +35,7 @@ namespace ExpressVoitures.Models.Services
             catch (Exception ex)
             {
 
-                throw new Exception($"Impossible de créer le véhicule {vehicle.ToString()} : {ex.Message}");
+                throw new Exception($"Impossible de créer la voiture {vehicle.ToString()} : {ex.Message}");
             }
 
             await _unitOfWork.VehicleFileRepository.AddAsync(vehicle.VehicleFile);
@@ -48,22 +48,22 @@ namespace ExpressVoitures.Models.Services
         public async Task<Vehicle> UpdateAsync(Vehicle vehicle)
         {
             if (vehicle == null)
-                throw new InvalidOperationException("Impossible de modifier le véhicule : vehicle est null!");
+                throw new InvalidOperationException("Impossible de modifier la voiture : vehicle est null!");
             else if (vehicle.VINCode.IsNullOrEmpty())
-                throw new InvalidOperationException("Impossible de modifier le véhicule car il ne peut être identifié : le code VIN n'est pas renseigné!");
+                throw new InvalidOperationException("Impossible de modifier la voiture car elle ne peut être identifiée : le code VIN n'est pas renseigné!");
 
             var existingVehicle = await _unitOfWork.VehicleRepository.GetByVINCodeAsync(vehicle.VINCode);
             if(existingVehicle == null)
-                throw new InvalidOperationException($"Impossible de modifier le véhicule : code VIN {vehicle.VINCode} introuvable!");
+                throw new InvalidOperationException($"Impossible de modifier la voiture : code VIN {vehicle.VINCode} introuvable!");
 
             //Gestion de la finition
             if(vehicle.TrimID == 0)
-                throw new InvalidOperationException($"Impossible de modifier le véhicule : l'identifiant de finition doit être différent de 0!");
+                throw new InvalidOperationException($"Impossible de modifier la voiture : l'identifiant de finition doit être différent de 0!");
             else if(vehicle.TrimID != existingVehicle.TrimID)
             {
                 var otherTrim = await _unitOfWork.TrimRepository.GetByIDAsync(vehicle.TrimID);
                 if (otherTrim == null)
-                    throw new InvalidOperationException($"Impossible de modifier le véhicule car la nouvelle finition n'a pas été trouvée en base");
+                    throw new InvalidOperationException($"Impossible de modifier la voiture car la nouvelle finition n'a pas été trouvée en base");
                 else
                 {
                     existingVehicle.TrimID = otherTrim.TrimID;
@@ -85,9 +85,9 @@ namespace ExpressVoitures.Models.Services
         public async Task<bool> DeleteAsync(Vehicle vehicle)
         {
             if (vehicle == null)
-                throw new InvalidOperationException("Impossible de supprimer le véhicule : vehicle est null!");
+                throw new InvalidOperationException("Impossible de supprimer la voiture : vehicle est null!");
             else if (vehicle.VINCode.IsNullOrEmpty())
-                throw new InvalidOperationException("Impossible de supprimer le véhicule car il ne peut être identifié : le code VIN n'est pas renseigné!");
+                throw new InvalidOperationException("Impossible de supprimer la voiture car elle ne peut être identifiée : le code VIN n'est pas renseigné!");
 
             var existingVehicle = await _unitOfWork.VehicleRepository.GetByVINCodeAsync(vehicle.VINCode);
             if (existingVehicle == null)
