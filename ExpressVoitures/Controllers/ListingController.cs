@@ -9,10 +9,16 @@ namespace ExpressVoitures.Controllers
     {
         private readonly IVehicleService _vehicleService;
         private readonly IPricingService _pricingService;
-        public ListingController(IVehicleService vehicleService, IPricingService pricingService)
+        private readonly IListingService _listingService;
+        IWebHostEnvironment _webEnvironment;
+
+        public ListingController(IVehicleService vehicleService, IPricingService pricingService, IListingService listingService, IWebHostEnvironment environment)
         {
             _vehicleService = vehicleService;
             _pricingService = pricingService;
+            _listingService = listingService;
+            _webEnvironment = environment;
+            
         }
        
 
@@ -24,7 +30,7 @@ namespace ExpressVoitures.Controllers
             if (vehicle is null)
             {
                 TempData["Error"] = $"Création de l'annonce impossible : {error}";
-                return RedirectToAction(nameof(VehicleController),"Index");
+                return RedirectToAction("Index","Vehicle");
             }
 
             ListingViewModel viewModel = MapToListingViewModel(vehicle);
@@ -32,7 +38,44 @@ namespace ExpressVoitures.Controllers
             return View(viewModel);
         }
 
-       
+        [HttpPost]
+        public async Task<IActionResult> Create(ListingViewModel viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                if (viewModel.VehicleFileID is null || viewModel.VehicleFileID == 0)
+                {
+                    ModelState.AddModelError(string.Empty, "Identifiant du dossier non transmis au contrôleur!");
+                    return View(viewModel);
+                }
+
+                if (viewModel.PhotoFile is not null)
+                {
+                    if (viewModel.PhotoFile.ContentType.StartsWith("image"))
+                    {
+                        viewModel.PhotoUrl = await uploadFileAsync(viewModel.PhotoFile);
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("PhotoFile", "Merci de sélectionner un fichier image");
+                        return View(viewModel);
+                    }
+
+                }
+                try
+                {
+                    await _listingService.CreateAsync(MapToListing(viewModel));
+                    TempData["Success"] = "L'annonce a été créée avec succès";
+                }
+                catch (Exception ex)
+                {
+                    TempData["Error"] = $"L'annonce n'a pu être créée : {ex.Message}";
+                }
+                
+                return RedirectToAction("Index", "Vehicle");
+            }
+            return View(viewModel);
+        }
 
 
         #region Private methods
@@ -51,6 +94,17 @@ namespace ExpressVoitures.Controllers
             };
             
             return viewModel;
+        }
+
+        private Listing MapToListing(ListingViewModel viewModel)
+        {
+            return new Listing()
+            {
+                VehicleFileID = viewModel.VehicleFileID??0,
+                Description = viewModel.Description??string.Empty,
+                PhotoUrl = viewModel.PhotoUrl,
+                IsAvailable = true                
+            };
         }
 
         private async Task<(Vehicle? vehicle, string error)> GetVehicle(string vinCode)
@@ -74,6 +128,32 @@ namespace ExpressVoitures.Controllers
 
             return (vehicle, error);
 
+        }
+
+        /// <summary>
+        /// Upload le fichier image sur le serveur et renvoi l'URL publique permettant d'y accéder
+        /// </summary>
+        /// <param name="fileToUpload">fichier image</param>
+        /// <returns>URL publique permettant d'accéder à l'image</returns>
+        private async Task<string> uploadFileAsync(IFormFile fileToUpload)
+        {
+            //Création du dossier si besoin
+            string directoryName = "images";
+            string pathDirectory = Path.Combine(_webEnvironment.WebRootPath, directoryName);
+            if (!Directory.Exists(pathDirectory))
+            {
+                Directory.CreateDirectory(pathDirectory);
+            }
+
+            //Copie du fichier sur le serveur
+            string fileName = $"{Guid.NewGuid()}{Path.GetExtension(fileToUpload.FileName)}";
+            using (FileStream photoStream = new FileStream(Path.Combine(pathDirectory, fileName), FileMode.Create))
+            {
+                await fileToUpload.CopyToAsync(photoStream);
+                
+            }                
+            
+            return $"/{directoryName}/{fileName}";
         }
         #endregion
     }
