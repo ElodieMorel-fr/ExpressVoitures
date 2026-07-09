@@ -3,7 +3,8 @@
 @model ExpressVoitures.Models.ViewModels.ListingViewModel
 
 @{
-    string buttonText = "Publier";
+    string formAction = "Create";
+    string buttonText = "Publier";    
     if(Model.FormAction == FormAction.Create)
     {
         ViewData["Title"] = "Nouvelle annonce";
@@ -11,6 +12,7 @@
     else
     {
         ViewData["Title"] = "Annonce existante";
+        formAction = "Edit";
         buttonText = "Modifier";
     };   
 }
@@ -20,7 +22,7 @@
 <hr />
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <form asp-action="@formAction" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="form-group">
@@ -42,8 +44,8 @@
                 <input asp-for="SalePrice" class="form-control" readonly />
             </div>           
             <div class="form-group mt-3">
-                <label asp-for="PhotoFile" class="control-label"></label>
-                <img id="photoPreview" src="@Model.PhotoUrl" class="img-fluid rounded mb-1"/>
+                <label asp-for="PhotoFile" class="control-label"></label>                
+                <img id="photoPreview" src="@Model.PhotoUrl" class="img-fluid rounded mb-1"/>                
                 <input asp-for="PhotoFile" type="file" accept="image/*" class="form-control" id="PhotoFile"/>
                 <span asp-validation-for="PhotoFile" class="text-danger"></span>
             </div>
