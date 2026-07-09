@@ -6,10 +6,13 @@ namespace ExpressVoitures.Models.Services
     public class ListingService : IListingService
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IWebHostEnvironment _webEnvironment;
+        private const string DIRECTORY_NAME = "images";
 
-        public ListingService(IUnitOfWork unitOfWork)
+        public ListingService(IUnitOfWork unitOfWork, IWebHostEnvironment environment)
         {
             _unitOfWork = unitOfWork;
+            _webEnvironment = environment;
         }
 
         public async Task<Listing> CreateAsync(Listing listing)
@@ -75,6 +78,54 @@ namespace ExpressVoitures.Models.Services
             _unitOfWork.ListingRepository.Remove(existingListing);
             await _unitOfWork.SaveChangesAsync();
             return true;
+        }
+
+
+        public async Task<string> UploadPhotoAsync(IFormFile fileToUpload)
+        {
+            //Création du dossier si besoin            
+            string pathDirectory = Path.Combine(_webEnvironment.WebRootPath, DIRECTORY_NAME);
+            if (!Directory.Exists(pathDirectory))
+            {
+                Directory.CreateDirectory(pathDirectory);
+            }
+
+            //Copie du fichier sur le serveur
+            string fileName = $"{Guid.NewGuid()}{Path.GetExtension(fileToUpload.FileName)}";
+            using (FileStream photoStream = new FileStream(Path.Combine(pathDirectory, fileName), FileMode.Create))
+            {
+                await fileToUpload.CopyToAsync(photoStream);
+
+            }
+
+            return $"/{DIRECTORY_NAME}/{fileName}";
+        }
+
+        public async Task<(bool? isDelete, string? errorMessage)> DeletePhotoByKeyAsync(int fileVehicleID)
+        {
+            string? errorMessageResult = null;
+            bool? isDeleteResult = null;
+            Listing? listing = await _unitOfWork.ListingRepository.GetByIDAsync(fileVehicleID);
+            if (listing != null)
+            {
+                if(listing.PhotoUrl is not null)
+                {
+                    string pathPhoto = Path.Combine(_webEnvironment.WebRootPath, listing.PhotoUrl.TrimStart('/'));                    
+                    if (File.Exists(pathPhoto))
+                    {
+                        File.Delete(pathPhoto);
+                        isDeleteResult = true;
+                    }
+                    else
+                    {
+                        errorMessageResult = $"le fichier {pathPhoto} n'a pas été trouvé!";
+                        isDeleteResult = false;
+                    }
+                }
+                
+            }
+            return (isDeleteResult, errorMessageResult);
+
         }
     }
 }

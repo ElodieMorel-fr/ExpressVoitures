@@ -28,5 +28,25 @@ namespace ExpressVoitures.Models.Services
         /// et false dans le cas contraire</returns>
         Task<bool> DeleteAsync(Listing listing);
 
+        /// <summary>
+        /// Upload le fichier image sur le serveur et renvoie l'URL publique permettant d'y accéder
+        /// </summary>
+        /// <param name="fileToUpload">fichier image à uploader</param>
+        /// <returns>Task représentant l'opération asynchrone dont le résultat contient l'URL publique permettant d'accéder à l'image</returns>
+        Task<string> UploadPhotoAsync(IFormFile fileToUpload);
+
+        /// <summary>
+        /// Supprime physiquement le fichier image associé à un dossier de véhicule
+        /// </summary>
+        /// <param name="fileVehicleID">identifiant du dossier de véhicule</param>
+        /// <returns>
+        /// Task représentant l'opération asynchrone dont le résultat contient :
+        /// - true si la suppression a réussi,
+        /// - false si la suppression a échoué,
+        /// - null si aucune suppression n'était nécessaire.
+        /// En cas d'échec, errorMessage contient le détail.
+        /// </returns>
+        Task<(bool? isDelete, string? errorMessage)> DeletePhotoByKeyAsync(int fileVehicleID);
+
     }
 }

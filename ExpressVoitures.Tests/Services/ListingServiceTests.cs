@@ -1,6 +1,7 @@
 ﻿using ExpressVoitures.Models.Entities;
 using ExpressVoitures.Models.Repositories;
 using ExpressVoitures.Models.Services;
+using Microsoft.AspNetCore.Hosting;
 using Moq;
 
 namespace ExpressVoitures.Tests.Services
@@ -15,9 +16,10 @@ namespace ExpressVoitures.Tests.Services
             Listing? listingToCreate = null;
 
             var repository = new Mock<IListingRepository>();
-            var unitOfWork = new Mock<IUnitOfWork>();
+            var unitOfWork = new Mock<IUnitOfWork>();            
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
             Exception? exceptionResult = null;
 
             //Act
@@ -43,9 +45,10 @@ namespace ExpressVoitures.Tests.Services
             //Arrange
             Listing listingToCreate = new Listing();
             var repository = new Mock<IListingRepository>();
-            var unitOfWork = new Mock<IUnitOfWork>();
+            var unitOfWork = new Mock<IUnitOfWork>();            
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
             Exception? exceptionResult = null;
 
             //Act
@@ -86,7 +89,8 @@ namespace ExpressVoitures.Tests.Services
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(listingRepository.Object);
             unitOfWork.Setup(uow => uow.VehicleFileRepository).Returns(vehicleFileRepository.Object);
             
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
             Exception? exceptionResult = null;
 
             //Act
@@ -125,7 +129,8 @@ namespace ExpressVoitures.Tests.Services
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(listingRepository.Object);
             unitOfWork.Setup(uow => uow.VehicleFileRepository).Returns(vehicleFileRepository.Object);
-            var service = new ListingService(unitOfWork.Object);            
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);            
 
             //Act
             var result =  await service.CreateAsync(listingToCreate);
@@ -150,7 +155,8 @@ namespace ExpressVoitures.Tests.Services
             var repository = new Mock<IListingRepository>();
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
             Exception? exceptionResult = null;
 
             //Act
@@ -178,7 +184,8 @@ namespace ExpressVoitures.Tests.Services
             var repository = new Mock<IListingRepository>();
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
             Exception? exceptionResult = null;
 
             //Act
@@ -208,7 +215,8 @@ namespace ExpressVoitures.Tests.Services
             repository.Setup(repo => repo.GetByIDAsync(It.IsAny<int>())).ReturnsAsync((Listing?)null);
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
             Exception? exceptionResult = null;
 
             //Act
@@ -251,7 +259,8 @@ namespace ExpressVoitures.Tests.Services
             listingRepository.Setup(repo => repo.GetByIDAsync(listingToUpdate.VehicleFileID)).ReturnsAsync(listingInDataBase);            
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(listingRepository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
 
             //Act
             var result = await service.UpdateAsync(listingToUpdate);
@@ -276,7 +285,8 @@ namespace ExpressVoitures.Tests.Services
             var repository = new Mock<IListingRepository>();
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();            
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
             Exception? exceptionResult = null;
 
             //Act
@@ -304,7 +314,8 @@ namespace ExpressVoitures.Tests.Services
             var repository = new Mock<IListingRepository>();
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
             Exception? exceptionResult = null;
 
             //Act
@@ -334,7 +345,8 @@ namespace ExpressVoitures.Tests.Services
             repository.Setup(repo => repo.GetByIDAsync(It.IsAny<int>())).ReturnsAsync((Listing?)null);
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(repository.Object);
-            var service = new ListingService(unitOfWork.Object);            
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);            
 
             //Act
             var result = await service.DeleteAsync(listingToDelete);            
@@ -368,7 +380,8 @@ namespace ExpressVoitures.Tests.Services
             listingRepository.Setup(repo => repo.GetByIDAsync(listingToDelete.VehicleFileID)).ReturnsAsync(listingInDataBase);
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.ListingRepository).Returns(listingRepository.Object);
-            var service = new ListingService(unitOfWork.Object);
+            var webHostEnvironment = new Mock<IWebHostEnvironment>();
+            var service = new ListingService(unitOfWork.Object, webHostEnvironment.Object);
 
             //Act
             var result = await service.DeleteAsync(listingToDelete);
