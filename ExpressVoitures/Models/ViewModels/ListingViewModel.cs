@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ExpressVoitures.Models.ViewModels.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace ExpressVoitures.Models.ViewModels
 {
@@ -26,6 +27,8 @@ namespace ExpressVoitures.Models.ViewModels
 
         [Display(Name = "Prix de vente")]
         public string SalePrice { get; init; } = string.Empty;
+
+        public FormAction FormAction { get; set; } = FormAction.Create;
 
     }
 }

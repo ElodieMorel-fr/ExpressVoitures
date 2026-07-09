@@ -1,6 +1,7 @@
 ﻿using ExpressVoitures.Models.Entities;
 using ExpressVoitures.Models.Services;
 using ExpressVoitures.Models.ViewModels;
+using ExpressVoitures.Models.ViewModels.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExpressVoitures.Controllers
@@ -35,7 +36,7 @@ namespace ExpressVoitures.Controllers
 
             ListingViewModel viewModel = MapToListingViewModel(vehicle);
 
-            return View(viewModel);
+            return View("CreateEdit",viewModel);
         }
 
         [HttpPost]
@@ -46,7 +47,7 @@ namespace ExpressVoitures.Controllers
                 if (viewModel.VehicleFileID is null || viewModel.VehicleFileID == 0)
                 {
                     ModelState.AddModelError(string.Empty, "Identifiant du dossier non transmis au contrôleur!");
-                    return View(viewModel);
+                    return View("CreateEdit",viewModel);
                 }
 
                 if (viewModel.PhotoFile is not null)
@@ -58,7 +59,7 @@ namespace ExpressVoitures.Controllers
                     else
                     {
                         ModelState.AddModelError("PhotoFile", "Merci de sélectionner un fichier image");
-                        return View(viewModel);
+                        return View("CreateEdit",viewModel);
                     }
 
                 }
@@ -74,7 +75,24 @@ namespace ExpressVoitures.Controllers
                 
                 return RedirectToAction("Index", "Vehicle");
             }
-            return View(viewModel);
+            return View("CreateEdit",viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(string vinCode)
+        {
+
+            (Vehicle? vehicle, string error) = await GetVehicle(vinCode);
+            if (vehicle is null)
+            {
+                TempData["Error"] = $"Modification de l'annonce impossible : {error}";
+                return RedirectToAction("Index", "Vehicle");
+            }
+
+            ListingViewModel viewModel = MapToListingViewModel(vehicle);
+            viewModel.FormAction = FormAction.Edit;
+
+            return View("CreateEdit", viewModel);
         }
 
 

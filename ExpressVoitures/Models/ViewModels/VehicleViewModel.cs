@@ -1,4 +1,5 @@
 ﻿using ExpressVoitures.Models.Entities;
+using ExpressVoitures.Models.ViewModels.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace ExpressVoitures.Models.ViewModels
@@ -20,7 +21,8 @@ namespace ExpressVoitures.Models.ViewModels
             TrimName = vehicle.Trim?.TrimName ?? string.Empty;
             ModelName = vehicle.Trim?.Model?.ModelName ?? string.Empty;
             BrandName = vehicle.Trim?.Model?.Brand?.BrandName?? string.Empty;
-            SalePrice = salePrice;           
+            SalePrice = salePrice;
+            ListingFormAction = vehicle.VehicleFile?.Listing is null ? FormAction.Create : FormAction.Edit;
         }
 
 
@@ -65,7 +67,9 @@ namespace ExpressVoitures.Models.ViewModels
 
         [Display(Name = "Prix de vente")]
         [DisplayFormat(DataFormatString = "{0:C2}")]
-        public decimal? SalePrice { get; private set; }       
+        public decimal? SalePrice { get; private set; }
+
+        public FormAction ListingFormAction { get; set; }
 
     }
 }
