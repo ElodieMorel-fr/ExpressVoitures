@@ -1,0 +1,57 @@
+@model IEnumerable<ExpressVoitures.Models.ViewModels.ListingViewModel>
+
+@{
+    ViewData["Title"] = "Liste des annonces";
+}
+
+<h1 class="text-center mb-5">@ViewData["Title"] </h1>
+
+<table class="table-borderless">
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr class="bg-secondary bg-opacity-10">
+                <td style="width:25%" class="bg-white""/>
+                <td style="width:2%" />
+                <td class="align-content-center" style="width:46%">
+                    <div class="d-flex justify-content-between mt-3" >                        
+                        <span class="text-start"><strong>@item.BrandName</strong></span>
+                        <span class="text-center">@item.ModelName - @item.TrimName</span>                    
+                        <span class="text-end text-info">@item.SalePrice</span>
+                    </div>
+                </td>
+                <td style="width:2%"/>
+                <td style="width:25%" class="bg-white" />
+
+            </tr>
+            <tr class="bg-secondary bg-opacity-10">
+                <td style="width:25%" class="bg-white" />
+                <td style="width:2%" />
+                <td class="text-center" style="width:46%">
+                    <img src="@item.PhotoUrl" class="img-fluid rounded mt-2 mb-2" />
+                </td>                                  
+                <td style="width:2%" />
+                <td style="width:25%" class="bg-white" />
+            </tr>
+
+            <tr class="bg-secondary bg-opacity-10">
+                <td style="width:25%" class="bg-white" />
+                <td style="width:2%" />
+                <td style="width:46%">
+                    <div class="text-center mb-3">
+                        @item.Description
+                    </div>                    
+                </td>                
+                <td style="width:2%" />
+                <td style="width:25%" class="bg-white" />
+            </tr>  
+            <tr class="bg-white">
+                <td style="width:25%"/>
+                <td colspan="3" style="height:70px"></td>
+                <td style="width:25%"/>
+            </tr>
+            
+        }
+    </tbody>
+</table>

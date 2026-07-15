@@ -13,7 +13,12 @@ namespace ExpressVoitures.Models.Repositories
 
         public async Task<IEnumerable<Listing>> GetByAvailabilityAsync(bool isAvailable)
         {
-            return await _dbContext.Listings.Where(l => l.IsAvailable == isAvailable).ToListAsync();
+            return await _dbContext.Listings.Include(l => l.VehicleFile)
+                                            .ThenInclude(vf => vf.Vehicle)
+                                            .ThenInclude(v => v.Trim)
+                                            .ThenInclude(t => t.Model)
+                                            .ThenInclude(m => m.Brand)
+                                            .Where(l => l.IsAvailable == isAvailable).ToListAsync();
         }
     }
 }

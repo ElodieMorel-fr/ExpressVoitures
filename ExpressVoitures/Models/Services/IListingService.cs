@@ -48,5 +48,13 @@ namespace ExpressVoitures.Models.Services
         /// </returns>
         Task<(bool? isDelete, string? errorMessage)> DeletePhotoByKeyAsync(int fileVehicleID);
 
+        /// <summary>
+        /// Récupère de manière asynchrone toutes les annonces disponibles triées par date de la 
+        /// plus récente à la plus ancienne
+        /// </summary>        
+        /// <returns>Task représentant l'opération asynchrone dont le résultat contient la collection 
+        /// des annonces disponibles triées par date</returns>
+        Task<IEnumerable<Listing>> GetAvailableAsync();
+
     }
 }

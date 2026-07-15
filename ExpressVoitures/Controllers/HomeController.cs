@@ -15,7 +15,7 @@ namespace ExpressVoitures.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("index", "listing");
         }
 
         public IActionResult Inventory()

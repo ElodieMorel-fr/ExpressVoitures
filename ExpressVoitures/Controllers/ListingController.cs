@@ -125,6 +125,21 @@ namespace ExpressVoitures.Controllers
         }
 
 
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            IEnumerable<Listing> listings = await _listingService.GetAvailableAsync();
+            List<ListingViewModel> viewModels = new List<ListingViewModel>();
+            foreach (var listing in listings)
+            {
+                viewModels.Add(MapToListingViewModel(listing));
+            }            
+
+            return View(viewModels);
+            
+        }
+
+
         #region Private methods
         private ListingViewModel MapToListingViewModel(Vehicle vehicle)
         {
@@ -140,6 +155,24 @@ namespace ExpressVoitures.Controllers
                 Description = vehicle.VehicleFile?.Listing?.Description ?? string.Empty,
             };
             
+            return viewModel;
+        }
+
+        private ListingViewModel MapToListingViewModel(Listing listing)
+        {            
+            decimal? salePrice = _pricingService.GetSalePrice(listing.VehicleFile?.PurchasePrice, listing.VehicleFile?.RepairCost);
+            Vehicle? vehicle = listing.VehicleFile?.Vehicle;
+            var viewModel = new ListingViewModel()
+            {
+                VehicleFileID = listing.VehicleFile?.VehicleFileID,
+                TrimName = vehicle?.Trim?.TrimName ?? string.Empty,
+                ModelName = vehicle?.Trim?.Model?.ModelName ?? string.Empty,
+                BrandName = vehicle?.Trim?.Model?.Brand?.BrandName ?? string.Empty,
+                SalePrice = salePrice?.ToString("C") ?? string.Empty,
+                PhotoUrl = listing.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
+                Description = listing.VehicleFile?.Listing?.Description ?? string.Empty,
+            };
+
             return viewModel;
         }
 

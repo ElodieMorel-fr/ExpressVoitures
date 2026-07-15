@@ -127,5 +127,11 @@ namespace ExpressVoitures.Models.Services
             return (isDeleteResult, errorMessageResult);
 
         }
+
+        public async Task<IEnumerable<Listing>> GetAvailableAsync()
+        {
+            return await _unitOfWork.ListingRepository.GetByAvailabilityAsync(true);
+
+        }
     }
 }
