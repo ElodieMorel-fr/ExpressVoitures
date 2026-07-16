@@ -133,5 +133,10 @@ namespace ExpressVoitures.Models.Services
             return await _unitOfWork.ListingRepository.GetByAvailabilityAsync(true);
 
         }
+
+        public async Task MarkUnavailableAsync(int fileVehicleID)
+        {
+            await _unitOfWork.ListingRepository.MarkUnavailableAsync(fileVehicleID);
+        }
     }
 }

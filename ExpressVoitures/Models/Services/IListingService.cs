@@ -56,5 +56,12 @@ namespace ExpressVoitures.Models.Services
         /// des annonces disponibles triées par date</returns>
         Task<IEnumerable<Listing>> GetAvailableAsync();
 
+        /// <summary>
+        /// Marque l'annonce comme indisponible
+        /// </summary>
+        /// <param name="fileVehicleID">identifiant du dossier de véhicule lié à l'annonce</param>
+        /// <returns></returns>
+        Task MarkUnavailableAsync(int fileVehicleID);
+
     }
 }

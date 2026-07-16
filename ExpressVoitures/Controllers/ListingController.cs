@@ -139,6 +139,23 @@ namespace ExpressVoitures.Controllers
             
         }
 
+        [HttpPost]
+        public async Task<IActionResult> Unpublish(int vehicleFileID)
+        {
+            try
+            {
+                await _listingService.MarkUnavailableAsync(vehicleFileID);
+            }
+            catch (Exception ex)
+            {
+
+                TempData["Error"] = $"Impossible de retirer l'annonce : {ex.Message}";                
+            }
+
+            return RedirectToAction("index");
+
+        }
+
 
         #region Private methods
         private ListingViewModel MapToListingViewModel(Vehicle vehicle)

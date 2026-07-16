@@ -8,7 +8,7 @@ namespace ExpressVoitures.Models.Repositories
     {
         public ListingRepository(ApplicationDbContext dbContext) : base(dbContext)
         {
-            
+
         }
 
         public async Task<IEnumerable<Listing>> GetByAvailabilityAsync(bool isAvailable)
@@ -20,5 +20,15 @@ namespace ExpressVoitures.Models.Repositories
                                             .ThenInclude(m => m.Brand)
                                             .Where(l => l.IsAvailable == isAvailable).ToListAsync();
         }
+
+        public async Task MarkUnavailableAsync(int fileVehicleID)
+        {
+            Listing? listing = await _dbContext.Listings.SingleOrDefaultAsync(l => l.VehicleFileID == fileVehicleID);
+            if(listing is null)
+                throw new InvalidOperationException($"l'annonce {fileVehicleID} n'a pas été trouvée!");
+            listing.IsAvailable = false;            
+            await _dbContext.SaveChangesAsync();
+        }
+
     }
 }
