@@ -3,6 +3,7 @@ using ExpressVoitures.Models.Services;
 using ExpressVoitures.Models.ViewModels;
 using ExpressVoitures.Models.ViewModels.Enums;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 
 namespace ExpressVoitures.Controllers
 {
@@ -143,7 +144,7 @@ namespace ExpressVoitures.Controllers
 
         [HttpPost]
         public async Task<IActionResult> Unpublish(int vehicleFileID)
-        {
+        {            
             try
             {
                 await _listingService.MarkUnavailableAsync(vehicleFileID);
@@ -156,6 +157,13 @@ namespace ExpressVoitures.Controllers
 
             return RedirectToAction("index");
 
+        }
+
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
 
