@@ -30,5 +30,8 @@ namespace ExpressVoitures.Models.ViewModels
 
         public FormAction FormAction { get; set; } = FormAction.Create;
 
+        [Display(Name = "Rendre l'annonce disponible")]
+        public bool IsAvailable { get; init; } = true;
+
     }
 }

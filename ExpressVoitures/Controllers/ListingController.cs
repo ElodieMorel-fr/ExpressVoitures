@@ -170,6 +170,7 @@ namespace ExpressVoitures.Controllers
                 SalePrice = salePrice?.ToString() ?? string.Empty,
                 PhotoUrl = vehicle.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
                 Description = vehicle.VehicleFile?.Listing?.Description ?? string.Empty,
+                IsAvailable = vehicle.VehicleFile?.Listing?.IsAvailable ?? true
             };
             
             return viewModel;
@@ -188,6 +189,7 @@ namespace ExpressVoitures.Controllers
                 SalePrice = salePrice?.ToString("C") ?? string.Empty,
                 PhotoUrl = listing.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
                 Description = listing.VehicleFile?.Listing?.Description ?? string.Empty,
+                IsAvailable = listing.IsAvailable
             };
 
             return viewModel;
@@ -200,7 +202,7 @@ namespace ExpressVoitures.Controllers
                 VehicleFileID = viewModel.VehicleFileID??0,
                 Description = viewModel.Description??string.Empty,
                 PhotoUrl = viewModel.PhotoUrl,
-                IsAvailable = true                
+                IsAvailable = viewModel.IsAvailable
             };
         }
 

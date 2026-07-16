@@ -53,9 +53,15 @@
                 <label asp-for="Description" class="control-label"></label>
                 <textarea asp-for="Description" class="form-control"> </textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-
-            <div class="form-group text-center mt-5">
+            </div>            
+            @if (!Model.IsAvailable)
+            {
+                <div class="form-group mt-3">
+                    <input type="checkbox" asp-for="IsAvailable" />
+                    <label asp-for="IsAvailable" class="control-label"></label>
+                </div>
+            }
+            <div class="form-group text-center mt-5 mb-5">
                 <input hidden asp-for="VehicleFileID"/>
                 <input type="submit" value="@buttonText" class="btn btn-primary" />
             </div>
