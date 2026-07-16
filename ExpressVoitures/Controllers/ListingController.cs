@@ -169,7 +169,7 @@ namespace ExpressVoitures.Controllers
                 TrimName = vehicle.Trim?.TrimName ?? string.Empty,
                 ModelName = vehicle.Trim?.Model?.ModelName ?? string.Empty,
                 BrandName = vehicle.Trim?.Model?.Brand?.BrandName ?? string.Empty,
-                SalePrice = salePrice?.ToString() ?? string.Empty,
+                SalePrice = salePrice?.ToString("C") ?? string.Empty,
                 PhotoUrl = vehicle.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
                 Description = vehicle.VehicleFile?.Listing?.Description ?? string.Empty,
                 IsAvailable = vehicle.VehicleFile?.Listing?.IsAvailable ?? true
