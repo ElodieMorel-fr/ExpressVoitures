@@ -104,12 +104,14 @@ namespace ExpressVoitures.Controllers
                 {
                     //Upload de la photo si besoin
                     if (viewModel.PhotoFile is not null)
+                    {
                         viewModel.PhotoUrl = await _listingService.UploadPhotoAsync(viewModel.PhotoFile);
 
-                    //Suppression de l'ancienne photo si besoin
-                    var deleteResult = await _listingService.DeletePhotoByKeyAsync(viewModel.VehicleFileID??0);
-                    if(deleteResult.isDelete is not null && !deleteResult.isDelete.Value)
-                        TempData["Error"] = $"Echec de suppression de l'ancienne photo : {deleteResult.errorMessage}";
+                        //Suppression de l'ancienne photo si besoin
+                        var deleteResult = await _listingService.DeletePhotoByKeyAsync(viewModel.VehicleFileID ?? 0);
+                        if (deleteResult.isDelete is not null && !deleteResult.isDelete.Value)
+                            TempData["Error"] = $"Echec de suppression de l'ancienne photo : {deleteResult.errorMessage}";
+                    }                        
 
                     await _listingService.UpdateAsync(MapToListing(viewModel));
                     TempData["Success"] = "L'annonce a été modifiée avec succès";

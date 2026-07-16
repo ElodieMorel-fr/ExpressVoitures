@@ -50,8 +50,9 @@ namespace ExpressVoitures.Models.Services
                 throw new InvalidOperationException("Impossible de modifier l'annonce car elle n'a pas été trouvée en base!");
 
             //Modification de l'annonce
-            existingListing.Description = listing.Description;
-            existingListing.PhotoUrl = listing.PhotoUrl;
+            existingListing.Description = listing.Description;    
+            if(listing.PhotoUrl is not null)
+                existingListing.PhotoUrl = listing.PhotoUrl;
             existingListing.IsAvailable = listing.IsAvailable;
 
             _unitOfWork.ListingRepository.Update(existingListing);
