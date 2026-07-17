@@ -31,5 +31,12 @@ namespace ExpressVoitures.Models.Services
         /// </summary>        
         /// <returns>Task représentant l'opération asynchrone dont le résultat contient la collection des marque triées par odre alphabétique</returns>
         Task<IEnumerable<Brand>> GetAllAsync();
+
+        /// <summary>
+        /// Récupère de manière asynchrone la marque à partir de son identifiant
+        /// </summary>
+        /// <param name="brandID">identifiant unique de la marque</param>
+        /// <returns>La marque correspondante ou null si aucune marque ne correspond à l'identifiant</returns>
+        Task<Brand?> GetByBrandIDAsync(int brandID);
     }
 }

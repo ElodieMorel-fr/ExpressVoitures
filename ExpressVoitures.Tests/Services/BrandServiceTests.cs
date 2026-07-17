@@ -223,8 +223,12 @@ namespace ExpressVoitures.Tests.Services
             repository.Setup(repo => repo.GetByIDAsync(brandToDelete.BrandID)).ReturnsAsync(initialBrands[1]);
             repository.Setup(repo => repo.Remove(initialBrands[1])).Callback(() => initialBrands.Remove(initialBrands[1]));
 
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByBrandIDAsync(brandToDelete.BrandID)).ReturnsAsync(new List<Model>());
+
             var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.Setup(uow => uow.BrandRepository).Returns(repository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
             unitOfWork.Setup(uow => uow.SaveChangesAsync()).ReturnsAsync(1);
 
             var service = new BrandService(unitOfWork.Object);

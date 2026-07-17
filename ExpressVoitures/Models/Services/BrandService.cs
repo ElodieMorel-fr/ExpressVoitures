@@ -28,6 +28,12 @@ namespace ExpressVoitures.Models.Services
             var brandToUpdate = await _unitOfWork.BrandRepository.GetByIDAsync(brand.BrandID);
             if (brandToUpdate == null)
                 throw new InvalidOperationException("Cette marque n'existe pas en base donc elle n'est pas modifiable!");
+                        
+            if(brand.BrandName.ToUpper() != brandToUpdate.BrandName.ToUpper())
+            {
+                if (await _unitOfWork.BrandRepository.ExistsByNameAsync(brand.BrandName))
+                    throw new InvalidOperationException($"Impossible de renommer '{brandToUpdate.BrandName}' en '{brand.BrandName}' car la marque existe déjà");
+            }
 
             brandToUpdate.BrandName = brand.BrandName;
             _unitOfWork.BrandRepository.Update(brandToUpdate);
@@ -43,6 +49,11 @@ namespace ExpressVoitures.Models.Services
             if (brandToDelete == null)
                 return false;
 
+            IEnumerable<Model> models = await _unitOfWork.ModelRepository.GetByBrandIDAsync(brand.BrandID);
+            if(models.Any())
+                throw new InvalidOperationException($"Impossible de supprimer '{brand.BrandName}' car cette marque est liée à un ou plusieurs modèles");
+
+
             _unitOfWork.BrandRepository.Remove(brandToDelete);
             await _unitOfWork.SaveChangesAsync();
 
@@ -53,6 +64,11 @@ namespace ExpressVoitures.Models.Services
         {
             return (await _unitOfWork.BrandRepository.GetAllAsync()).OrderBy(b => b.BrandName);
 
+        }
+
+        public async Task<Brand?> GetByBrandIDAsync(int brandID)
+        {
+            return await _unitOfWork.BrandRepository.GetByIDAsync(brandID);
         }
     }
 }
