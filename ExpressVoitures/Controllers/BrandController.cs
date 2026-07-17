@@ -18,13 +18,13 @@ namespace ExpressVoitures.Controllers
         public async Task<IActionResult> Index()
         {
             IEnumerable<Brand> brands = await _brandService.GetAllAsync();
-            IList<SettingViewModel> viewModels = new List<SettingViewModel>();
+            SettingListViewModel viewModel = new SettingListViewModel();            
             foreach (var brand in brands)
             {
-                viewModels.Add(MapToSettingViewModel(brand));
+                viewModel.Settings.Add(MapToSettingViewModel(brand));
             }
 
-            return View(viewModels);
+            return View(viewModel);
         }
 
         [HttpGet]

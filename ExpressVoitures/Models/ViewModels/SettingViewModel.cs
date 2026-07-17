@@ -11,6 +11,6 @@ namespace ExpressVoitures.Models.ViewModels
         [Required(ErrorMessage ="Merci de renseigner un nom")]
         public string Name { get; set; } = string.Empty;
 
-        public FormAction FormAction { get; set; } = FormAction.Create;
+        public FormAction? FormAction { get; set; }
     }
 }

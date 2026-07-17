@@ -1,4 +1,4 @@
-@model IEnumerable<ExpressVoitures.Models.ViewModels.SettingViewModel>
+@model ExpressVoitures.Models.ViewModels.SettingListViewModel
 
 @{
     ViewData["Title"] = "Liste des marques";
@@ -25,21 +25,19 @@
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
+            <th>Nom de la marque</th>
             <th>Modèles</th>            
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
+@foreach (var item in Model.Settings) {
         <tr>
             <td>
                 @Html.DisplayFor(model => item.Name)
             </td>
             <td>
-                <a> Paramétrer les modèles</a>
+                    <a>Paramétrer les modèles</a>
             </td>
             <td>
                     <a asp-action="Edit" asp-route-brandID="@item.Id">Modifier</a> <br />
