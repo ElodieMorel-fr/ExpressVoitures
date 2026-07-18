@@ -30,7 +30,7 @@ namespace ExpressVoitures.Controllers
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            return View("CreateEdit",new SettingViewModel());
+            return View("CreateEdit",new SettingViewModel() { FormAction=FormAction.Create });
         }
 
         [HttpPost]
