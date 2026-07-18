@@ -11,6 +11,10 @@ namespace ExpressVoitures.Models.ViewModels
         [Required(ErrorMessage ="Merci de renseigner un nom")]
         public string Name { get; set; } = string.Empty;
 
+        public int? ParentId { get; init; }
+
+        public string? ParentName { get; init; }
+
         public FormAction? FormAction { get; set; }
     }
 }

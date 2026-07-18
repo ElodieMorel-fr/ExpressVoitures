@@ -18,6 +18,9 @@ namespace ExpressVoitures.Models.Services
             if (model == null)
                 throw new InvalidOperationException("Impossible de créer un modèle null!");
 
+            if(model.BrandID == 0 && string.IsNullOrEmpty(model.Brand?.BrandName))
+               throw new InvalidOperationException("Impossible de créer le modèle : la marque n'a pas été fournie!");
+
             //Gestion de la marque
             var brand = await _unitOfWork.BrandRepository.GetByIDAsync(model.BrandID) ?? await _unitOfWork.BrandRepository.GetByNameAsync(model.Brand.BrandName);
             //-> Création
@@ -61,8 +64,9 @@ namespace ExpressVoitures.Models.Services
                 if (await _unitOfWork.ModelRepository.ExistsByNameForBrandAsync(model.ModelName, model.BrandID))
                     throw new InvalidOperationException($"Le nom du modèle {model.ModelName} existe déjà pour la marque {model.Brand?.BrandName}");
             }
-
-            _unitOfWork.ModelRepository.Update(model);
+            existingModel.ModelName = model.ModelName;
+            existingModel.BrandID = model.BrandID;            
+            _unitOfWork.ModelRepository.Update(existingModel);
             await _unitOfWork.SaveChangesAsync();
 
             return model;
@@ -98,6 +102,11 @@ namespace ExpressVoitures.Models.Services
         {
             return (await _unitOfWork.ModelRepository.GetByBrandIDAsync(brandID)).OrderBy(m => m.ModelName);
 
+        }
+
+        public async Task<Model?> GetByModelIDAsync(int modelID)
+        {
+            return await _unitOfWork.ModelRepository.GetByIDAsync(modelID);
         }
 
     }
