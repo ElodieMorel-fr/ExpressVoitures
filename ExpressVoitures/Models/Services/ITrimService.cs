@@ -34,5 +34,12 @@ namespace ExpressVoitures.Models.Services
         /// <returns>Task représentant l'opération asynchrone dont le résultat contient la collection des finitions triées par odre alphabétique</returns>
         Task<IEnumerable<Trim>> GetByModelIDAsync(int modelID);
 
+        /// <summary>
+        /// Récupère de manière asynchrone la finition à partir de son identifiant
+        /// </summary>
+        /// <param name="trimID">identifiant unique de la finition</param>
+        /// <returns>La finition correspondante ou null si aucune finition ne correspond à l'identifiant</returns>
+        Task<Trim?> GetByTrimIDAsync(int trimID);
+
     }
 }

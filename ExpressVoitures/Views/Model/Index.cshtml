@@ -38,7 +38,7 @@
                     @Html.DisplayFor(model => item.Name)
                 </td>
                 <td>
-                    <a> Paramétrer les finitions</a>
+                    <a asp-action="Index" asp-controller="Trim" asp-route-modelID="@item.Id"> Paramétrer les finitions</a>
                 </td>
                 <td>
                     <a asp-action="Edit" asp-route-modelID="@item.Id">Modifier</a> <br />

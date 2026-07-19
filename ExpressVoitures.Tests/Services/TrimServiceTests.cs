@@ -213,8 +213,7 @@ namespace ExpressVoitures.Tests.Services
             var model208Peugot = initialTrims[0].Model;
             var trimToCreate = new Trim() { TrimName = "EDITION", Model = model208Peugot, ModelID=model208Peugot.ModelID };           
 
-            var brandRepository = new Mock<IBrandRepository>();
-            brandRepository.Setup(repo => repo.GetByIDAsync(model208Peugot.BrandID)).ReturnsAsync(model208Peugot.Brand);
+            var brandRepository = new Mock<IBrandRepository>();            
             var modelRepository = new Mock<IModelRepository>();
             modelRepository.Setup(repo => repo.GetByIDAsync(model208Peugot.ModelID)).ReturnsAsync(model208Peugot);
             var trimRepository = new Mock<ITrimRepository>();
@@ -232,8 +231,7 @@ namespace ExpressVoitures.Tests.Services
             //Assert
             Assert.NotNull(result);
             Assert.IsType<Trim>(result);
-            brandRepository.Verify(repo => repo.AddAsync(It.IsAny<Brand>()), Times.Never);
-            brandRepository.Verify(repo => repo.GetByIDAsync(model208Peugot.BrandID), Times.Once);
+            brandRepository.Verify(repo => repo.AddAsync(It.IsAny<Brand>()), Times.Never);            
             modelRepository.Verify(repo => repo.AddAsync(It.IsAny<Model>()), Times.Never);
             modelRepository.Verify(repo => repo.GetByIDAsync(model208Peugot.ModelID), Times.Once);
             trimRepository.Verify(repo => repo.ExistsByNameForModelAsync(trimToCreate.TrimName, model208Peugot.ModelID), Times.Once);

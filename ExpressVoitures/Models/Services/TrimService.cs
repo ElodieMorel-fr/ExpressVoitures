@@ -17,56 +17,59 @@ namespace ExpressVoitures.Models.Services
             if (trim == null)
                 throw new InvalidOperationException("Impossible de créer une finition null");
 
-            if (trim.Model == null)
+            if (trim.Model == null && trim.ModelID == 0)
                 throw new InvalidOperationException("Le modèle de la finition ne doit pas être null!");
-            
-            else if (trim.Model.Brand == null)
+
+            else if (trim.Model is not null && trim.Model.Brand == null)
                 throw new InvalidOperationException("La marque du modèle de la finition ne doit pas être nulle!");
-            
+
             else
             {
                 //Recherche de l'existance du modèle
-                Model? existingModel = null;                
-                if(trim.ModelID != 0)                
+                Model? existingModel = null;
+                if (trim.ModelID != 0)
                     existingModel = await _unitOfWork.ModelRepository.GetByIDAsync(trim.ModelID);
-                
-                else
+
+                else if (trim.Model is not null)
                 {
                     var modelsbyName = await _unitOfWork.ModelRepository.GetByNameAsync(trim.Model.ModelName);
-                    if(modelsbyName != null)
+                    if (modelsbyName != null)
                         existingModel = modelsbyName.SingleOrDefault(m => m.Brand.BrandName.ToUpper() == trim.Model.Brand.BrandName.ToUpper());
                     //Création du modèle si besoin
-                    if (existingModel == null)                    
-                       await _unitOfWork.ModelRepository.AddAsync(trim.Model);
-                    
+                    if (existingModel == null)
+                    {
+                        //Recherche de l'existance de la marque
+                        Brand? existingBrand = null;
+                        if (trim.Model.BrandID != 0)
+                            existingBrand = await _unitOfWork.BrandRepository.GetByIDAsync(trim.Model.BrandID);
+                        else
+                        {
+                            existingBrand = await _unitOfWork.BrandRepository.GetByNameAsync(trim.Model.Brand.BrandName);
+                            //Création de la marque si besoin
+                            if (existingBrand == null)
+                                await _unitOfWork.BrandRepository.AddAsync(trim.Model.Brand);
+                            else
+                            {
+                                trim.Model.BrandID = existingBrand.BrandID;
+                                trim.Model.Brand = existingBrand;
+                            }
+                        }
+                        await _unitOfWork.ModelRepository.AddAsync(trim.Model);
+                    }
                     else
                     {
                         trim.ModelID = existingModel.ModelID;
-                        trim.Model = existingModel;   
+                        trim.Model = existingModel;
                     }
                 }
 
                 //Vérification que la finition n'existe pas déjà pour le modèle concerné
-                if (await _unitOfWork.TrimRepository.ExistsByNameForModelAsync(trim.TrimName, trim.ModelID))
-                    throw new InvalidOperationException($"La finition {trim.TrimName} existe déjà pour le modèle {trim.Model?.ModelName} de la marque {trim.Model?.Brand?.BrandName}");
-
-
-                //Recherche de l'existance de la marque
-                Brand? existingBrand = null;
-                if(trim.Model.BrandID != 0)
-                    existingBrand = await _unitOfWork.BrandRepository.GetByIDAsync(trim.Model.BrandID);
-                else
+                if (trim.ModelID > 0)
                 {
-                    existingBrand = await _unitOfWork.BrandRepository.GetByNameAsync(trim.Model.Brand.BrandName);                    
-                    //Création de la marque si besoin
-                    if (existingBrand == null)
-                        await _unitOfWork.BrandRepository.AddAsync(trim.Model.Brand);
-                    else
-                    {
-                        trim.Model.BrandID = existingBrand.BrandID;
-                        trim.Model.Brand = existingBrand;
-                    }
+                    if (await _unitOfWork.TrimRepository.ExistsByNameForModelAsync(trim.TrimName, trim.ModelID))
+                        throw new InvalidOperationException($"La finition {trim.TrimName} existe déjà pour le modèle {trim.Model?.ModelName} de la marque {trim.Model?.Brand?.BrandName}");
                 }
+
             }
 
             await _unitOfWork.TrimRepository.AddAsync(trim);
@@ -106,7 +109,7 @@ namespace ExpressVoitures.Models.Services
             if (existingTrim.TrimName != trim.TrimName)
             {
                 if (await _unitOfWork.TrimRepository.ExistsByNameForModelAsync(trim.TrimName, trim.ModelID))
-                    throw new InvalidOperationException($"La finition {trim.TrimName}) existe déjà pour le modèle d'identifiant {trim.ModelID}!");
+                    throw new InvalidOperationException($"La finition {trim.TrimName} existe déjà pour le modèle d'identifiant {trim.ModelID}!");
 
             }
 
@@ -122,9 +125,12 @@ namespace ExpressVoitures.Models.Services
             }
 
             //Pour simplifier le fonctionnement, la modification des données du modèle n'est pas acceptée ici!
-            if (!trim.Model.Equals(existingModel) || !trim.Model.Brand.Equals(existingBrand))
-                throw new InvalidOperationException($"Impossible de modifier les données du modèle ici!");
-
+            if(trim.Model is not null)
+            {
+                if (!trim.Model.Equals(existingModel) || !trim.Model.Brand.Equals(existingBrand))
+                    throw new InvalidOperationException($"Impossible de modifier les données du modèle ici!");
+            }
+            
             existingTrim.TrimName = trim.TrimName;
             existingTrim.ModelID = trim.ModelID;
             _unitOfWork.TrimRepository.Update(existingTrim);
@@ -178,7 +184,11 @@ namespace ExpressVoitures.Models.Services
         public async Task<IEnumerable<Trim>> GetByModelIDAsync(int modelID)
         {            
             return (await _unitOfWork.TrimRepository.GetByModelIDAsync(modelID)).OrderBy(t => t.TrimName);
+        }
 
+        public async Task<Trim?> GetByTrimIDAsync(int trimID)
+        {
+            return await _unitOfWork.TrimRepository.GetByIDAsync(trimID);
         }
     }
 }
