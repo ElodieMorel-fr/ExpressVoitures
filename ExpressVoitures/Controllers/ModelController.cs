@@ -3,7 +3,6 @@ using ExpressVoitures.Models.Services;
 using ExpressVoitures.Models.ViewModels;
 using ExpressVoitures.Models.ViewModels.Enums;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
 
 namespace ExpressVoitures.Controllers
 {
@@ -28,7 +27,7 @@ namespace ExpressVoitures.Controllers
         public async Task<IActionResult> Index(int brandID)
         {
             SettingListViewModel viewModel = new SettingListViewModel();
-            Brand? brandParent = await GetBrand(brandID);
+            Brand? brandParent = await GetBrandAsync(brandID);
             if(brandParent is not null)            
             {
                 IEnumerable<Model> models = await _modelService.GetByBrandIDAsync(brandID);
@@ -45,7 +44,7 @@ namespace ExpressVoitures.Controllers
         [HttpGet]
         public async Task<IActionResult> Create(int brandId)
         {
-            Brand? brandParent = await GetBrand(brandId);
+            Brand? brandParent = await GetBrandAsync(brandId);
             if (brandParent is not null)
             {
                 return View("CreateEdit", new SettingViewModel() { ParentId = brandParent.BrandID, ParentName = brandParent.BrandName, FormAction = FormAction.Create });
@@ -78,7 +77,7 @@ namespace ExpressVoitures.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int modelID)
         {
-            Model? model = await GetModel(modelID);
+            Model? model = await GetModelAsync(modelID);
             if (model is not null)
             {     
                 SettingViewModel viewModel = MapToSettingViewModel(model);                   
@@ -112,7 +111,7 @@ namespace ExpressVoitures.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int modelID)
         {
-            Model? model = await GetModel(modelID);            
+            Model? model = await GetModelAsync(modelID);            
             if (model is not null)
             {                
                 SettingViewModel viewModel = MapToSettingViewModel(model);                  
@@ -127,7 +126,7 @@ namespace ExpressVoitures.Controllers
         {
             bool? isDeleted = null;
             string modelName = string.Empty;
-            Model? model = await GetModel(modelID);            
+            Model? model = await GetModelAsync(modelID);            
             if (model is not null)
             {
                 modelName = model.ModelName;
@@ -177,7 +176,7 @@ namespace ExpressVoitures.Controllers
             
         }
 
-        private async Task<Brand?> GetBrand(int brandId)
+        private async Task<Brand?> GetBrandAsync(int brandId)
         {
             Brand? brand = await _brandService.GetByBrandIDAsync(brandId);
             if (brand is null)
@@ -187,12 +186,12 @@ namespace ExpressVoitures.Controllers
             return brand;
         }
 
-        private async Task<Model?> GetModel(int modelId)
+        private async Task<Model?> GetModelAsync(int modelId)
         {
             Model? model = await _modelService.GetByModelIDAsync(modelId);
             if(model is not null)
             {
-                Brand? brand = await GetBrand(model.BrandID);
+                Brand? brand = await GetBrandAsync(model.BrandID);
                 if (brand is not null)                
                     model.Brand = brand;
             }

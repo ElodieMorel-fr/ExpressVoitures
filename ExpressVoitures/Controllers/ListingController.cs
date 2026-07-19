@@ -26,7 +26,7 @@ namespace ExpressVoitures.Controllers
         public async Task<IActionResult> Create(string vinCode)
         {
 
-            (Vehicle? vehicle, string error) = await GetVehicle(vinCode);
+            (Vehicle? vehicle, string error) = await GetVehicleAsync(vinCode);
             if (vehicle is null)
             {
                 TempData["Error"] = $"Création de l'annonce impossible : {error}";
@@ -74,7 +74,7 @@ namespace ExpressVoitures.Controllers
         public async Task<IActionResult> Edit(string vinCode)
         {
 
-            (Vehicle? vehicle, string error) = await GetVehicle(vinCode);
+            (Vehicle? vehicle, string error) = await GetVehicleAsync(vinCode);
             if (vehicle is null)
             {
                 TempData["Error"] = $"Modification de l'annonce impossible : {error}";
@@ -216,7 +216,7 @@ namespace ExpressVoitures.Controllers
             };
         }
 
-        private async Task<(Vehicle? vehicle, string error)> GetVehicle(string vinCode)
+        private async Task<(Vehicle? vehicle, string error)> GetVehicleAsync(string vinCode)
         {
             Vehicle? vehicle = null;
             string error = string.Empty;
