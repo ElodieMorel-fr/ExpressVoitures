@@ -125,7 +125,7 @@ namespace ExpressVoitures.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteConfirmed(int modelID)
         {
-            bool isDeleted = false;
+            bool? isDeleted = null;
             string modelName = string.Empty;
             Model? model = await GetModel(modelID);            
             if (model is not null)
@@ -144,7 +144,7 @@ namespace ExpressVoitures.Controllers
 
                 if (isDeleted is true)
                     TempData["Success"] = $"Le modèle '{modelName}' a été supprimé avec succès";
-                else
+                else if(isDeleted is true)
                     TempData["Error"] = $"Le modèle'{modelName}' n'a pas pu être supprimé!";
 
                 return RedirectToAction("Index", new { brandID = model.BrandID });

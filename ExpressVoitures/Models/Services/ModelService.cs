@@ -81,19 +81,12 @@ namespace ExpressVoitures.Models.Services
             if (existingModel == null)
                 return false;
 
-            var modelsForBrand = await _unitOfWork.ModelRepository.GetByBrandIDAsync(model.BrandID);
-            if (!modelsForBrand.Any(m => m.ModelID != model.ModelID))
-            {
-                var brandToDelete = await _unitOfWork.BrandRepository.GetByIDAsync(model.BrandID);
-                if (brandToDelete != null)
-                    _unitOfWork.BrandRepository.Remove(brandToDelete);
-                else
-                    throw new InvalidOperationException("Ici brand ne devrait pas être null!");
-            }                
+            IEnumerable<Trim> trims = await _unitOfWork.TrimRepository.GetByModelIDAsync(model.ModelID);
+            if (trims.Any())
+                throw new InvalidOperationException($"Impossible de supprimer '{model.ModelName}' car ce modèle est lié à une ou plusieurs finitions");
 
             _unitOfWork.ModelRepository.Remove(model);
             await _unitOfWork.SaveChangesAsync();
-
 
             return true;
         }             
