@@ -140,7 +140,6 @@ namespace ExpressVoitures.Tests.Services
 
         }
 
-
         [Fact]
         public async Task UpdateAsync_ThrowException_WhenBrandDoesNotExist()
         {
@@ -307,6 +306,47 @@ namespace ExpressVoitures.Tests.Services
             repository.Verify(repo => repo.GetByIDAsync(It.IsAny<int>()), Times.Never);
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
 
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ThrowException_WhenModelExists()
+        {
+            //Arrange
+            var initialBrands = new List<Brand>()
+            {
+                new(){BrandID=1, BrandName="Peugeot"},
+                new(){BrandID=2, BrandName="Citroën"},
+                new(){BrandID=3, BrandName="Renault"},
+            };
+            var brandToDelete = new Brand() { BrandID = 2, BrandName = "Citroën" };
+            var model = new Model() { BrandID = brandToDelete.BrandID, ModelID = 1, ModelName = "C3" };                        
+
+            var brandRepository = new Mock<IBrandRepository>();
+            brandRepository.Setup(repo => repo.GetByIDAsync(brandToDelete.BrandID)).ReturnsAsync(initialBrands[1]);
+            var modelRepository = new Mock<IModelRepository>();
+            modelRepository.Setup(repo => repo.GetByBrandIDAsync(brandToDelete.BrandID)).ReturnsAsync(new List<Model>() {model});
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.BrandRepository).Returns(brandRepository.Object);
+            unitOfWork.Setup(uow => uow.ModelRepository).Returns(modelRepository.Object);
+            var service = new BrandService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                var result = await service.DeleteAsync(brandToDelete!);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+
+            }
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            brandRepository.Verify(repo => repo.Remove(It.IsAny<Brand>()), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
         }
         #endregion
 
