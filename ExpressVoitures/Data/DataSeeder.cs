@@ -20,6 +20,16 @@ namespace ExpressVoitures.Data
                 await dbcontext.SaveChangesAsync();
 
             }
+
+            if(!dbcontext.Listings.Any())
+            {
+                AddListingInDbcontext(dbcontext,"VF000000000000002", "/images/6b7df4bb-617a-4fc9-af8c-5091defeeb9b.jpg", "Envie d’air frais et de chemins oubliés ? Cette voiture vous y conduit sans hésiter");
+                AddListingInDbcontext(dbcontext, "VF000000000000005", "/images/47737abd-46d9-4360-a6ba-23a0d45c950b.jpg", "");
+                AddListingInDbcontext(dbcontext, "VF000000000000006", "/images/bfc9f2e5-afa0-41e0-826d-e2a5c0c48c6a.jpg", "Glissez‑vous derrière le volant de cette sportive au look affûté… sensations garanties. ");
+                
+                await dbcontext.SaveChangesAsync();
+            }
+
         }
 
         private static void AddVehicleFileInDbcontext(ApplicationDbContext dbcontext, string brandName, string modelName, string trimName, string vinCode, int year, DateOnly purchaseDate, decimal purchasePrice, string RepairDetails, decimal repairCost, DateOnly? saleAvailabilityDatee, DateOnly? saleDate)
@@ -71,6 +81,15 @@ namespace ExpressVoitures.Data
 
         }
 
+        private static void AddListingInDbcontext(ApplicationDbContext dbcontext, string vinCode, string urlPhoto, string description)
+        {
+            VehicleFile? vehicleFile = dbcontext.VehicleFiles.SingleOrDefault(v => v.VINCode == vinCode);
+            if(vehicleFile is not null)
+            {
+                Listing listing = new Listing() { VehicleFileID = vehicleFile.VehicleFileID, IsAvailable=true, Description = description, PhotoUrl = urlPhoto};
+                dbcontext.Listings.Add(listing);
+            }
+        }
 
     }
 }
