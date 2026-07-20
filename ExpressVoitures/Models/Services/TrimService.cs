@@ -152,28 +152,10 @@ namespace ExpressVoitures.Models.Services
                                 
             if (existingTrim == null)
                 return false;
-
-            //Gestion de la suppression du modèle si besoin
-            var otherTrimsForModel = await _unitOfWork.TrimRepository.GetByModelIDAsync(existingTrim.ModelID);
-            if (!otherTrimsForModel.Any(t => t.TrimID != trim.TrimID))
-            {
-                var existingModel = await _unitOfWork.ModelRepository.GetByIDAsync(trim.ModelID);
-                if(existingModel != null)
-                {
-                    _unitOfWork.ModelRepository.Remove(existingModel);
-
-                    //Gestion de la suppression de la marque si besoin
-                    var otherModelsForBrand = await _unitOfWork.ModelRepository.GetByBrandIDAsync(existingModel.BrandID);
-                    if(!otherModelsForBrand.Any(m => m.ModelID != existingModel.ModelID))
-                    {
-                        var existingBrand = await _unitOfWork.BrandRepository.GetByIDAsync(existingModel.BrandID);
-                        if(existingBrand != null)
-                            _unitOfWork.BrandRepository.Remove(existingBrand);
-                    }
-
-                }
-
-            }
+            
+            bool isTrimUsedByVehicles = await _unitOfWork.VehicleRepository.ExistsByTrimIdAsync(trim.TrimID);
+            if(isTrimUsedByVehicles)
+                throw new InvalidOperationException($"Impossible de supprimer '{trim.TrimName}' car cette finition est liée à une ou plusieurs voitures");
 
             _unitOfWork.TrimRepository.Remove(existingTrim);
             await _unitOfWork.SaveChangesAsync();
@@ -189,6 +171,6 @@ namespace ExpressVoitures.Models.Services
         public async Task<Trim?> GetByTrimIDAsync(int trimID)
         {
             return await _unitOfWork.TrimRepository.GetByIDAsync(trimID);
-        }
+        }        
     }
 }

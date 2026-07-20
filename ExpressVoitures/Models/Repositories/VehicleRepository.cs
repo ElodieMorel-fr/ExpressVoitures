@@ -25,5 +25,10 @@ namespace ExpressVoitures.Models.Repositories
                                             .ToListAsync();
             
         }
+
+        public async Task<bool> ExistsByTrimIdAsync(int trimID)
+        {
+            return await _dbContext.Vehicles.AnyAsync(v => v.TrimID == trimID);
+        }
     }
 }
