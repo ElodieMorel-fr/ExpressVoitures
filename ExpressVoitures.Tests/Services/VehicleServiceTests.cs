@@ -372,7 +372,7 @@ namespace ExpressVoitures.Tests.Services
             //Dans ce TU: l'identifiant de finition du véhicule doit être différente de celle stockée en base!
             Assert.NotEqual(old_TrimID, result.TrimID);
             vehicleRepository.Verify(repo => repo.Update(initialVehicles[0]), Times.Once);
-            vehicleFileRepository.Verify(repo => repo.Update(vehicleToUpdate.VehicleFile), Times.Once);
+            vehicleFileRepository.Verify(repo => repo.Update(initialVehicles[0].VehicleFile), Times.Once);
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);
 
         }
