@@ -47,14 +47,15 @@ namespace ExpressVoitures.Models.Services
         /// En cas d'échec, errorMessage contient le détail.
         /// </returns>
         Task<(bool? isDelete, string? errorMessage)> DeletePhotoByKeyAsync(int fileVehicleID);
-
+                
         /// <summary>
-        /// Récupère de manière asynchrone toutes les annonces disponibles triées par date de la 
-        /// plus récente à la plus ancienne
-        /// </summary>        
-        /// <returns>Task représentant l'opération asynchrone dont le résultat contient la collection 
-        /// des annonces disponibles triées par date</returns>
-        Task<IEnumerable<Listing>> GetAvailableAsync();
+        /// Récupère de manière asynchrone les annonces disponibles dont le véhicule
+        /// n'est pas encore vendu et dont la date de disponibilité est soit non renseignée
+        /// soit arrivée à échéance
+        /// </summary>
+        /// <returns>Task qui représente l'opération asynchrone dont le résultat contient la
+        /// collection des annonces disponibles et prêtes pour la vente</returns>
+        Task<IEnumerable<Listing>> GetAvailableReadyForSaleAsync();
 
         /// <summary>
         /// Marque l'annonce comme indisponible

@@ -88,6 +88,11 @@ namespace ExpressVoitures.Data
             {
                 Listing listing = new Listing() { VehicleFileID = vehicleFile.VehicleFileID, IsAvailable=true, Description = description, PhotoUrl = urlPhoto};
                 dbcontext.Listings.Add(listing);
+
+                //Pour que le véhicule apparaisse parmi les annonces disponibles à la vente
+                vehicleFile.SaleDate = null;
+                vehicleFile.SaleAvailabilityDate = null;
+                dbcontext.VehicleFiles.Update(vehicleFile);
             }
         }
 

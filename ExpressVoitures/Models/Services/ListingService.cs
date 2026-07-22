@@ -129,9 +129,9 @@ namespace ExpressVoitures.Models.Services
 
         }
 
-        public async Task<IEnumerable<Listing>> GetAvailableAsync()
+        public async Task<IEnumerable<Listing>> GetAvailableReadyForSaleAsync()
         {
-            return await _unitOfWork.ListingRepository.GetByAvailabilityAsync(true);
+            return await _unitOfWork.ListingRepository.GetAvailableReadyForSaleAsync();
 
         }
 

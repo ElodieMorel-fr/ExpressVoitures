@@ -11,14 +11,20 @@ namespace ExpressVoitures.Models.Repositories
 
         }
 
-        public async Task<IEnumerable<Listing>> GetByAvailabilityAsync(bool isAvailable)
+        public async Task<IEnumerable<Listing>> GetAvailableReadyForSaleAsync()
         {
+            DateOnly today = new DateOnly(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day);
+
             return await _dbContext.Listings.Include(l => l.VehicleFile)
                                             .ThenInclude(vf => vf.Vehicle)
                                             .ThenInclude(v => v.Trim)
                                             .ThenInclude(t => t.Model)
                                             .ThenInclude(m => m.Brand)
-                                            .Where(l => l.IsAvailable == isAvailable).ToListAsync();
+                                            .Where(l => l.IsAvailable
+                                                        && l.VehicleFile.SaleDate == null
+                                                        && (l.VehicleFile.SaleAvailabilityDate == null || l.VehicleFile.SaleAvailabilityDate <= today)
+                                                        )
+                                            .ToListAsync();
         }
 
         public async Task MarkUnavailableAsync(int fileVehicleID)

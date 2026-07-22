@@ -131,7 +131,7 @@ namespace ExpressVoitures.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            IEnumerable<Listing> listings = await _listingService.GetAvailableAsync();
+            IEnumerable<Listing> listings = await _listingService.GetAvailableReadyForSaleAsync();
             List<ListingViewModel> viewModels = new List<ListingViewModel>();
             foreach (var listing in listings)
             {

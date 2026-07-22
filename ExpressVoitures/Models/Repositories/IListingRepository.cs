@@ -5,11 +5,13 @@ namespace ExpressVoitures.Models.Repositories
     public interface IListingRepository : IGenericRepository<Listing>
     {
         /// <summary>
-        /// Récupère de manière asynchrone la liste des annonces selon la disponibilité spécifiée
+        /// Récupère de manière asynchrone les annonces disponibles dont le véhicule
+        /// n'est pas encore vendu et dont la date de disponibilité est soit non renseignée
+        /// soit arrivée à échéance
         /// </summary>
-        /// <param name="isAvailable">true pour récupérer les annonces disponibles, false pour récupérer les annonces non disponibles</param>
-        /// <returns>Task qui représente l'opération asynchrone dont le résultat contient la liste des annonces selon la disponibilité spécifiée</returns>
-        Task<IEnumerable<Listing>> GetByAvailabilityAsync(bool isAvailable);
+        /// <returns>Task qui représente l'opération asynchrone dont le résultat contient la
+        /// collection des annonces disponibles et prêtes pour la vente</returns>
+        Task<IEnumerable<Listing>> GetAvailableReadyForSaleAsync();
 
         /// <summary>
         /// Rend l'annonce indisponible
