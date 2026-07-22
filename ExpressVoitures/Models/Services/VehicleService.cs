@@ -47,6 +47,7 @@ namespace ExpressVoitures.Models.Services
 
         public async Task<Vehicle> UpdateAsync(Vehicle vehicle)
         {
+            //Vérifications avant modification
             if (vehicle == null)
                 throw new InvalidOperationException("Impossible de modifier la voiture : vehicle est null!");
             else if (vehicle.VINCode.IsNullOrEmpty())
@@ -55,8 +56,7 @@ namespace ExpressVoitures.Models.Services
             var existingVehicle = await _unitOfWork.VehicleRepository.GetByVINCodeAsync(vehicle.VINCode);
             if(existingVehicle == null)
                 throw new InvalidOperationException($"Impossible de modifier la voiture : code VIN {vehicle.VINCode} introuvable!");
-
-            //Gestion de la finition
+                        
             if(vehicle.TrimID == 0)
                 throw new InvalidOperationException($"Impossible de modifier la voiture : l'identifiant de finition doit être différent de 0!");
             else if(vehicle.TrimID != existingVehicle.TrimID)
@@ -64,17 +64,20 @@ namespace ExpressVoitures.Models.Services
                 var otherTrim = await _unitOfWork.TrimRepository.GetByIDAsync(vehicle.TrimID);
                 if (otherTrim == null)
                     throw new InvalidOperationException($"Impossible de modifier la voiture car la nouvelle finition n'a pas été trouvée en base");
-                else
-                {
-                    existingVehicle.TrimID = otherTrim.TrimID;
-                    existingVehicle.Trim = otherTrim;
-                }
-
+               
             }
 
-            //Gestion du dossier            
-            _unitOfWork.VehicleFileRepository.Update(vehicle.VehicleFile);
+            //Gestion du dossier
+            existingVehicle.VehicleFile.PurchaseDate = vehicle.VehicleFile.PurchaseDate;
+            existingVehicle.VehicleFile.PurchasePrice = vehicle.VehicleFile.PurchasePrice;
+            existingVehicle.VehicleFile.RepairDetails = vehicle.VehicleFile.RepairDetails;
+            existingVehicle.VehicleFile.RepairCost = vehicle.VehicleFile.RepairCost;
+            existingVehicle.VehicleFile.SaleAvailabilityDate = vehicle.VehicleFile.SaleAvailabilityDate;
+            existingVehicle.VehicleFile.SaleDate = vehicle.VehicleFile.SaleDate;
+            _unitOfWork.VehicleFileRepository.Update(existingVehicle.VehicleFile);
 
+            //Gestion du véhicule
+            existingVehicle.TrimID = vehicle.TrimID;
             existingVehicle.Year = vehicle.Year;
             _unitOfWork.VehicleRepository.Update(existingVehicle);
             await _unitOfWork.SaveChangesAsync();
