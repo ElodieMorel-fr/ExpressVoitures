@@ -1,0 +1,54 @@
+@model ExpressVoitures.Models.ViewModels.SettingListViewModel
+
+@{
+    ViewData["Title"] = $"Liste des modèles";
+}
+
+<h1><strong class="text-primary">@Model.ParentName</strong> - @ViewData["Title"]</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create" asp-route-brandId="@Model.ParentID">Nouveau model</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom du modèle</th>
+            <th>Finitions</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Settings)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.Name)
+                </td>
+                <td>
+                    <a asp-action="Index" asp-controller="Trim" asp-route-modelID="@item.Id"> Paramétrer les finitions</a>
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-modelID="@item.Id">Modifier</a> <br />
+                    <a asp-action="Delete" asp-route-modelID="@item.Id">Supprimer</a>
+                </td>
+            </tr>
+        }
+        
+    </tbody>    
+</table>
+<div class="mt-5">
+    <a asp-action="Index" asp-controller="Brand">Retour</a>
+</div>

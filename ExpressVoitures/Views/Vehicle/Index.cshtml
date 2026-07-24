@@ -1,0 +1,97 @@
+@using ExpressVoitures.Models.ViewModels.Enums
+@model IEnumerable<ExpressVoitures.Models.ViewModels.VehicleViewModel>
+
+@{
+    ViewData["Title"] = "Inventaire";
+    string listingFormAction = "Create";
+    string listingText = "Créer";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create">Nouvelle voiture</a>
+</p>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.VINCode)</th>
+            <th>@Html.DisplayNameFor(model => model.Year)</th>
+            <th>
+                @Html.DisplayNameFor(model => model.BrandName)<br />
+                @Html.DisplayNameFor(model => model.ModelName)<br />
+                @Html.DisplayNameFor(model => model.TrimName)
+            </th>
+            <th>Achat</th>
+            <th>Réparations</th>            
+            <th>@Html.DisplayNameFor(model => model.SaleAvailabilityDate)</th>
+            <th>@Html.DisplayNameFor(model => model.SalePrice)</th>
+            <th>@Html.DisplayNameFor(model => model.SaleDate)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+    
+            if(item.ListingFormAction == FormAction.Create)
+            {
+                listingFormAction = "Create";
+                listingText = "Publier";
+            }            
+            else
+            {                
+                listingFormAction = "Edit";
+                listingText = "Annonce";
+            }    
+        
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.VINCode)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.Year)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.BrandName)<br />               
+                    @Html.DisplayFor(model => item.ModelName)<br />
+                    @Html.DisplayFor(model => item.TrimName)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.PurchaseDate)<br />                
+                    @Html.DisplayFor(model => item.PurchasePrice)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.RepairDetails) <br />               
+                    @Html.DisplayFor(model => item.RepairCost)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.SaleAvailabilityDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.SalePrice)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.SaleDate)
+                </td>              
+                <td>
+                    <a asp-action="Edit" asp-route-vinCode="@item.VINCode">Modifier</a><br />
+                    <a asp-action="Delete" asp-route-vinCode="@item.VINCode">Supprimer</a><br />
+                    <a asp-action="@listingFormAction" asp-controller="Listing" asp-route-vinCode="@item.VINCode">@listingText</a>
+
+                </td>
+            </tr>            
+        }
+    </tbody>
+</table>

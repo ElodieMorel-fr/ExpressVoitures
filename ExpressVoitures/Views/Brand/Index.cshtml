@@ -1,0 +1,49 @@
+@model ExpressVoitures.Models.ViewModels.SettingListViewModel
+
+@{
+    ViewData["Title"] = "Liste des marques";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create">Nouvelle marque</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom de la marque</th>
+            <th>Modèles</th>            
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.Settings) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.Name)
+            </td>
+            <td>
+                    <a asp-action="Index" asp-controller="Model" asp-route-brandID="@item.Id">Paramétrer les modèles</a>
+            </td>
+            <td>
+                    <a asp-action="Edit" asp-route-brandID="@item.Id">Modifier</a> <br />
+                    <a asp-action="Delete" asp-route-brandID="@item.Id">Supprimer</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
