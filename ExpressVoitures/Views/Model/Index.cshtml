@@ -4,7 +4,10 @@
     ViewData["Title"] = $"Liste des modèles";
 }
 
-<h1><strong class="text-primary">@Model.ParentName</strong> - @ViewData["Title"]</h1>
+<h1><strong>@Model.ParentName</strong> - @ViewData["Title"]</h1>
+<btn>
+    <a asp-action="Create" asp-route-brandId="@Model.ParentID" class="btn btn-primary a-create-class">Ajouter un model</a>
+</btn>
 
 @if (TempData["Success"] != null)
 {
@@ -19,9 +22,10 @@
     </div>
 }
 
-<p>
-    <a asp-action="Create" asp-route-brandId="@Model.ParentID">Nouveau model</a>
-</p>
+<div>
+    <a asp-action="Index" asp-controller="Brand" class="a-back-class">Retour</a>
+</div>
+
 <table class="table">
     <thead>
         <tr>
@@ -42,13 +46,10 @@
                 </td>
                 <td>
                     <a asp-action="Edit" asp-route-modelID="@item.Id">Modifier</a> <br />
-                    <a asp-action="Delete" asp-route-modelID="@item.Id">Supprimer</a>
+                    <a asp-action="Delete" asp-route-modelID="@item.Id" class="a-delete-class">Supprimer</a>
                 </td>
             </tr>
         }
         
     </tbody>    
 </table>
-<div class="mt-5">
-    <a asp-action="Index" asp-controller="Brand">Retour</a>
-</div>
