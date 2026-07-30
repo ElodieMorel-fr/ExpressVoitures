@@ -1,22 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&display=swap');
+@import url(buttons.css);
+@import url(forms.css);
+@import url(tables.css);
+@import url(typography.css);
+
+:root {
+    --main-color-background: #FFFFFF;
+    --main-color-background-light: #F2E3CE;
+    --main-color-action: #D9A963;
+    --main-color-font: #2C1810;
+    --main-color-font-hover: #FFFFFF;
+    --main-color-action-hover: #B99056;
+    --main-color-light-main: #796157;
+    --main-font-family: DM Sans;
+    --main-font-family-title: Libre Baskerville;
+    --main-box-shadow-color-1: rgba(121, 97, 89,0.1);
+    --main-box-shadow-color-2: rgba(121, 97, 89,0.06);
+    --main-color-danger: #D70000;
+}
+
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--main-font-family);
+    font-weight: 400;
+    font-style: normal;
+    font-size: 1rem;
+    color: var(--main-color-font);
+    background-color: var(--main-color-background);        
+}
+
 html {
-  font-size: 14px;
+    font-size: 0.875rem;    
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 1rem;
+    }
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem var(--main-color-background), 0 0 0 0.25rem #258cfb;
 }
 
 html {
   position: relative;
-  min-height: 100%;
+  min-height: 100%;  
 }
 
 body {
-  margin-bottom: 60px;
+  margin-bottom: 60px;  
 }
