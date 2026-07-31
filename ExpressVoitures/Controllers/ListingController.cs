@@ -180,7 +180,8 @@ namespace ExpressVoitures.Controllers
                 SalePrice = salePrice?.ToString("C") ?? string.Empty,
                 PhotoUrl = vehicle.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
                 Description = vehicle.VehicleFile?.Listing?.Description ?? string.Empty,
-                IsAvailable = vehicle.VehicleFile?.Listing?.IsAvailable ?? true
+                IsAvailable = vehicle.VehicleFile?.Listing?.IsAvailable ?? true,
+                Year = vehicle.Year.ToString()
             };
             
             return viewModel;
@@ -199,7 +200,8 @@ namespace ExpressVoitures.Controllers
                 SalePrice = salePrice?.ToString("C") ?? string.Empty,
                 PhotoUrl = listing.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
                 Description = listing.VehicleFile?.Listing?.Description ?? string.Empty,
-                IsAvailable = listing.IsAvailable
+                IsAvailable = listing.IsAvailable,
+                Year = vehicle?.Year.ToString() ?? string.Empty
             };
 
             return viewModel;

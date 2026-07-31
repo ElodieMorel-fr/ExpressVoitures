@@ -22,7 +22,7 @@ namespace ExpressVoitures.Models.ViewModels
         [Display(Name = "Photo")]
         public string? PhotoUrl { get; set; }
 
-        [Display(Name = "Photo")]
+        [Display(Name = "Visuel")]
         public IFormFile? PhotoFile { get; set; }
 
         [Display(Name = "Prix de vente")]
@@ -32,6 +32,9 @@ namespace ExpressVoitures.Models.ViewModels
 
         [Display(Name = "Rendre l'annonce disponible")]
         public bool IsAvailable { get; init; } = true;
+
+        [Display(Name = "Année")]
+        public string Year { get; set; } = string.Empty;
 
     }
 }
