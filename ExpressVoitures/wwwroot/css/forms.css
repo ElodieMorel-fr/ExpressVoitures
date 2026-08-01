@@ -52,3 +52,7 @@
     background-color: var(--main-color-light-main);
     border-color: var(--main-color-font);  
 }
+
+textarea {
+  height:5rem !important;    
+}
