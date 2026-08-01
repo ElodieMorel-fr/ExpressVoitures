@@ -19,10 +19,10 @@ namespace ExpressVoitures.Models.ViewModels
         [Display(Name = "Description")]
         public string? Description { get; set; }
 
-        [Display(Name = "Photo")]
+        [Display(Name = "Visuel*")]
+        [Required(ErrorMessage = "L'image est obligatoire")]
         public string? PhotoUrl { get; set; }
-
-        [Display(Name = "Visuel")]
+                
         public IFormFile? PhotoFile { get; set; }
 
         [Display(Name = "Prix de vente")]
@@ -30,7 +30,7 @@ namespace ExpressVoitures.Models.ViewModels
 
         public FormAction FormAction { get; set; } = FormAction.Create;
 
-        [Display(Name = "Rendre l'annonce disponible")]
+        [Display(Name = "Réactiver l'annonce")]
         public bool IsAvailable { get; init; } = true;
 
         [Display(Name = "Année")]

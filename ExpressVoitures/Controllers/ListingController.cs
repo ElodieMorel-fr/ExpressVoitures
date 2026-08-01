@@ -41,16 +41,16 @@ namespace ExpressVoitures.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(ListingViewModel viewModel)
         {
+            //Validation côté serveur
+            (bool isValid, string errorKey, string erroMessage) = ServerValidation(viewModel);
+            if (!isValid)
+            {
+                ModelState.AddModelError(errorKey, erroMessage);
+                return View("CreateEdit", viewModel);
+            }
+
             if (ModelState.IsValid)
             {
-                //Validation côté serveur
-                (bool isValid, string errorKey, string erroMessage) = ServerValidation(viewModel);
-                if (!isValid)
-                {
-                    ModelState.AddModelError(errorKey, erroMessage);
-                    return View("CreateEdit", viewModel);
-                }
-
                 try
                 {
                     //Upload de la photo si besoin
@@ -90,17 +90,17 @@ namespace ExpressVoitures.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(ListingViewModel viewModel)
         {
+            //Validation côté serveur
+            (bool isValid, string errorKey, string erroMessage) =  ServerValidation(viewModel);
+            if(!isValid)
+            {
+                ModelState.AddModelError(errorKey, erroMessage);
+                viewModel.FormAction = FormAction.Edit;
+                return View("CreateEdit", viewModel);
+            }
+
             if (ModelState.IsValid)
             {                
-                //Validation côté serveur
-                (bool isValid, string errorKey, string erroMessage) =  ServerValidation(viewModel);
-                if(!isValid)
-                {
-                    ModelState.AddModelError(errorKey, erroMessage);                    
-                    viewModel.FormAction = FormAction.Edit;
-                    return View("CreateEdit", viewModel);
-                }
-                
                 try
                 {
                     //Upload de la photo si besoin
@@ -178,7 +178,7 @@ namespace ExpressVoitures.Controllers
                 ModelName = vehicle.Trim?.Model?.ModelName ?? string.Empty,
                 BrandName = vehicle.Trim?.Model?.Brand?.BrandName ?? string.Empty,
                 SalePrice = salePrice?.ToString("C") ?? string.Empty,
-                PhotoUrl = vehicle.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
+                PhotoUrl = vehicle.VehicleFile?.Listing?.PhotoUrl ?? null,
                 Description = vehicle.VehicleFile?.Listing?.Description ?? string.Empty,
                 IsAvailable = vehicle.VehicleFile?.Listing?.IsAvailable ?? true,
                 Year = vehicle.Year.ToString()
@@ -198,7 +198,7 @@ namespace ExpressVoitures.Controllers
                 ModelName = vehicle?.Trim?.Model?.ModelName ?? string.Empty,
                 BrandName = vehicle?.Trim?.Model?.Brand?.BrandName ?? string.Empty,
                 SalePrice = salePrice?.ToString("C") ?? string.Empty,
-                PhotoUrl = listing.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
+                PhotoUrl = listing.VehicleFile?.Listing?.PhotoUrl ?? null,
                 Description = listing.VehicleFile?.Listing?.Description ?? string.Empty,
                 IsAvailable = listing.IsAvailable,
                 Year = vehicle?.Year.ToString() ?? string.Empty

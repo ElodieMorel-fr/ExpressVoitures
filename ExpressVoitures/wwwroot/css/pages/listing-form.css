@@ -1,0 +1,43 @@
+﻿img {
+    width: 25.688rem;    
+    height: 19.75rem;
+    box-shadow: 0px 4px 34px 20px #00000008;
+    border-radius: 5px;
+    object-fit: contain;
+    margin-top:1.5rem;
+}
+
+img[src=""], img:not([src]) {
+   display:none;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.form-control:has(img) {   
+    height: auto;      
+    padding-inline:2rem;
+}
+
+.inline-class {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    width: auto;
+}
+
+.light-color {
+    color: var(--main-color-light-main);
+}
+
+.btn-secondary {
+    background-color: var(--main-color-background);
+    color: var(--main-color-font);
+    border-color: var(--main-color-font);
+    padding-inline:1rem;
+    padding-block:0.3rem;
+    font-size:1.5rem;
+    border-radius:9px;
+}
