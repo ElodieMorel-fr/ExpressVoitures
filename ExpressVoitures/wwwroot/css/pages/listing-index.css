@@ -69,10 +69,7 @@ p {
     color: var(--main-color-light-main);    
 }
 
-.btn-depublish {
-    color: var( --main-color-action);
-    background-color: var(--main-color-background-light);
-    border-color: var( --main-color-action);
+.btn-depublish {  
     border-radius: 12px;
     box-shadow: none;
     margin: 0rem;
@@ -80,10 +77,7 @@ p {
     padding-block: 0rem;
 }
 
-.btn-depublish:hover {
-    color: var(--main-color-background-light);
-    background-color: var(--main-color-action-hover);
-    border-color: var(--main-color-action);
+.btn-depublish:hover {   
     box-shadow: none;
 }
 

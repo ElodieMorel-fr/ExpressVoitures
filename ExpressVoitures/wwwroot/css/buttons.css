@@ -15,6 +15,18 @@
     border-color: var(--main-color-action-hover);
 }
 
+.btn-secondary {
+    color: var( --main-color-action);
+    background-color: var(--main-color-background-light);
+    border-color: var( --main-color-action);
+}
+
+.btn-secondary:hover {
+    color: var(--main-color-background-light);
+    background-color: var(--main-color-action-hover);
+    border-color: var(--main-color-action);
+}
+
 /*Gestion des boutons de création*/
 btn {
     display: flex;

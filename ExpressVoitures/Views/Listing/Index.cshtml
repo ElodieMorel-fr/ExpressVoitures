@@ -33,7 +33,7 @@
                 <p class="listing-description"> @item.Description</p>
             </div>            
             <form asp-action="Unpublish" method="post" asp-route-vehicleFileID="@item.VehicleFileID" class="unpublish-container">
-                <input type="submit" value="x" class="btn btn-depublish" title="Retirer la voiture" />
+                <input type="submit" value="x" class="btn btn-secondary btn-depublish" title="Retirer la voiture" />
             </form>
         </div>
     }
