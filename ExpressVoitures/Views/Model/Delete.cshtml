@@ -5,28 +5,26 @@
 }
 
 <h1>@ViewData["Title"]</h1>
-
-<h3>Etes vous certain(e) de vouloir supprimer ce modèle ?</h3>
-<br />
+<h2>Etes vous certain(e) de vouloir supprimer ce modèle ?</h2>
 <div>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">Marque</dt>
-        <dd class="col-sm-10">
+    <a asp-action="Index" asp-route-brandID="@Model.ParentId" class="a-back-class">Retour</a>
+</div>
+<form asp-action="DeleteConfirmed" method="post" asp-route-modelId="@Model.Id">
+    <dl>
+        <dt>Marque</dt>
+        <dd>
             @Html.DisplayFor(model => model.ParentName)
         </dd>
     </dl>
-    <dl class="row">
-        <dt class="col-sm-2">
+    <dl>
+        <dt>
             @Html.DisplayNameFor(model => model.Name)
         </dt>
-        <dd class="col-sm-10">
+        <dd>
             @Html.DisplayFor(model => model.Name)
         </dd>
     </dl>
-
-    <form asp-action="DeleteConfirmed" method="post" asp-route-modelId="@Model.Id">
-        <input type="submit" value="Supprimer" class="btn btn-danger mt-3 mb-5" /> <br />        
-        <a asp-action="Index" asp-route-brandID="@Model.ParentId">Retour</a>
-    </form>
-</div>
+    <div>
+        <input type="submit" value="Supprimer" class="btn btn-danger" />
+    </div>
+</form>

@@ -56,3 +56,29 @@
 textarea {
   height:5rem !important;    
 }
+
+/*Gestion des formulaire de suppression*/
+form:has(dl) {
+    margin-top: 2rem;    
+}
+
+form:has(dl) div{        
+    margin:auto;
+}
+
+dl {
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+}
+
+dt {
+    color: var(--main-color-font);
+    background-color: var(--main-color-background);
+    font-size: 1.125rem;    
+}
+
+dd {
+    color: var(--main-color-light-main);    
+    font-size: 1.125rem;   
+}
