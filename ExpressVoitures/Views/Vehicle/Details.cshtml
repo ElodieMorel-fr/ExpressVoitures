@@ -1,0 +1,19 @@
+@model ExpressVoitures.Models.ViewModels.VehicleViewModel
+
+@{
+    ViewData["Title"] = "Detail de la voiture";
+}
+
+<h1>@ViewData["Title"]</h1>
+<div>
+    <a asp-action="Index" class="a-back-class">Retour</a>
+</div>
+<div class="table">
+    @await Html.PartialAsync("_DetailsPartial", Model)
+    <div>
+        <a asp-action="Edit" asp-route-vinCode="@Model.VINCode" class="btn btn-primary">Modifier</a>
+        <a asp-action="Delete" asp-route-vinCode="@Model.VINCode" class="btn btn-outline-danger">Supprimer</a>
+    </div>
+   
+</div>
+

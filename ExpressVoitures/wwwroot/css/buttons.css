@@ -27,6 +27,31 @@
     border-color: var(--main-color-action);
 }
 
+.btn-danger {    
+    color: var(--main-color-danger);
+    background-color: var(--main-color-danger-light);
+    border-color: var(--main-color-danger);
+}
+
+.btn-danger:hover {
+    color: var(--main-color-danger-light);
+    background-color: var(--main-color-danger);
+    border-color: var(--main-color-danger-light);
+}
+
+.btn-outline-danger {
+    color: var(--main-color-danger);
+    background-color: var(--main-color-background-light);
+    border-color: var(--main-color-danger);
+}
+
+.btn-outline-danger:hover {
+    color: var(--main-color-danger);
+    background-color: var(--main-color-danger-light);
+    border-color: var(--main-color-danger);
+}
+
+
 /*Gestion des boutons de création*/
 btn {
     display: flex;

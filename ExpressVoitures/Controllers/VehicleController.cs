@@ -166,6 +166,26 @@ namespace ExpressVoitures.Controllers
 
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Details(string vinCode)
+        {
+            if (string.IsNullOrWhiteSpace(vinCode))
+            {
+                TempData["Error"] = "Visualisation des détails impossible : l'identifiant (code VIN) n'a pas été fourni!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            Vehicle? vehicle = await _vehicleService.GetByVINCodeAsync(vinCode);
+            if (vehicle is null)
+            {
+                TempData["Error"] = $"La voiture n'a pas été trouvée en base (code VIN : {vinCode})";
+                return RedirectToAction(nameof(Index));
+            }
+
+            decimal? salePrice = _pricingService.GetSalePrice(vehicle.VehicleFile?.PurchasePrice, vehicle.VehicleFile?.RepairCost);
+            return View( new VehicleViewModel(vehicle, salePrice));
+        }
+
         #region AJAX
         [HttpGet]
         public IActionResult GetSalePrice(string purchasePrice, string repairCost)
