@@ -1,8 +1,8 @@
 ﻿.table {
-    margin: 3rem;
+    margin-top: 3rem;
     border-color: var(--main-box-shadow-color-1);
     border-radius: 6px;
-    box-shadow: var(--main-box-shadow-color-1) 0px 20px 30px -10px;
+    box-shadow: var(--main-box-shadow-color-1) 0px 20px 30px -10px;    
 }
 
 th {
