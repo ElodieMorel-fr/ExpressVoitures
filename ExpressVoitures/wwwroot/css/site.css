@@ -55,3 +55,9 @@ body {
 div[class="table"] div{    
     text-align:center;
 }
+
+hr {
+    margin-left: 0.2rem;
+    margin-right: 0.2rem;
+    border: 1px dotted var(--main-color-action);    
+}
