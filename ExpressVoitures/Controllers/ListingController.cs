@@ -252,7 +252,14 @@ namespace ExpressVoitures.Controllers
                 valid = false;
                 message = "Identifiant du dossier non transmis au contrôleur!";
             }
-                
+
+            else if(viewModel.PhotoFile is null && viewModel.PhotoUrl is null)
+            {
+                valid = false;
+                key = "PhotoFile";
+                message = "L'image est obligatoire";
+            }   
+
             else if (viewModel.PhotoFile is not null && !viewModel.PhotoFile.ContentType.StartsWith("image"))
             {
                 valid = false;

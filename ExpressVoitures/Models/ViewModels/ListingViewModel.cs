@@ -19,8 +19,7 @@ namespace ExpressVoitures.Models.ViewModels
         [Display(Name = "Description")]
         public string? Description { get; set; }
 
-        [Display(Name = "Visuel*")]
-        [Required(ErrorMessage = "L'image est obligatoire")]
+        [Display(Name = "Visuel*")]        
         public string? PhotoUrl { get; set; }
                 
         public IFormFile? PhotoFile { get; set; }
