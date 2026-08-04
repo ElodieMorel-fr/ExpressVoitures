@@ -1,0 +1,26 @@
+@model ExpressVoitures.Models.ViewModels.ListingViewModel
+<div>
+    <a asp-action="Index" asp-controller="Listing" class="a-back-class"> Retour</a>
+</div>
+
+<div class="listing-item-container">
+    <div class="photo-container">        
+        <img src="@Model.PhotoUrl" />
+    </div>
+    <div class="vehicle-description-container">
+        <p><strong>@Model.SalePrice</strong></p>
+        <p>@Model.Year</p>
+        <p>@Model.BrandName</p>
+        <p>@Model.ModelName</p>
+        <p>@Model.TrimName</p>
+    </div>
+    <div class="listing-description-container">
+        <p class="listing-description"> @Model.Description</p>
+    </div>  
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/listing-commun.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/listing-details.css" asp-append-version="true" />
+}
+

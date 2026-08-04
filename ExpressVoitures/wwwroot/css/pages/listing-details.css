@@ -1,0 +1,26 @@
+﻿.listing-item-container {
+    min-width: 60%;
+    max-width: 80%;    
+}
+
+
+img {
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0px 4px 34px 20px #00000008;
+    border-radius: 5px;
+    object-fit: cover;
+    margin-top: 1.5rem;
+}
+
+/* Mobile : on passe en 1 colonne, la grille devient linéaire */
+@media (max-width: 640px) {
+    .listing-item-container {        
+        min-width: 100%;        
+    }
+
+    img {
+        width: 100%;
+        height: auto;
+    }
+}

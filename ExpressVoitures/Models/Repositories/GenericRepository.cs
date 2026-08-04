@@ -23,7 +23,7 @@ namespace ExpressVoitures.Models.Repositories
             return await _dbContext.Set<T>().ToListAsync();
         }
 
-        public async Task<T?> GetByIDAsync(int ID)
+        public virtual async Task<T?> GetByIDAsync(int ID)
         {
             return await _dbContext.Set<T>().FindAsync(ID);
         }

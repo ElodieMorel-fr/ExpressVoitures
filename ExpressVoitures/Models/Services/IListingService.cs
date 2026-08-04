@@ -64,5 +64,13 @@ namespace ExpressVoitures.Models.Services
         /// <returns></returns>
         Task MarkUnavailableAsync(int fileVehicleID);
 
+        /// <summary>
+        /// Récupère de manière asynchrone l'annonce associée au dossier de véhicule
+        /// avec les informations complètes (dossier, véhicule, marque, modèle et finition)
+        /// </summary>
+        /// <returns>Task qui représente l'opération asynchrone dont le résultat contient l'annonce
+        /// et toutes les informations rattachées</returns>
+        Task<Listing?> GetByVehicleIDAsync(int fileVehicleID);
+
     }
 }

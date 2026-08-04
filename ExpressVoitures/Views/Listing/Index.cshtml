@@ -20,7 +20,9 @@
     {
         <div class="listing-item-container">            
             <div class="photo-container">
-                <img src="@item.PhotoUrl" />
+                <a asp-action="Details" asp-route-vehicleFileID="@item.VehicleFileID" title="Détails de la voiture">
+                    <img src="@item.PhotoUrl" />
+                </a>                
             </div>
             <div class="vehicle-description-container">
                 <p><strong>@item.SalePrice</strong></p>
@@ -40,5 +42,6 @@
 </div>
 
 @section Styles{    
+    <link rel="stylesheet" href="~/css/pages/listing-commun.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pages/listing-index.css" asp-append-version="true" />    
 }

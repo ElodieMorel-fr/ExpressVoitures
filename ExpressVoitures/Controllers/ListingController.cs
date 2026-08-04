@@ -159,6 +159,22 @@ namespace ExpressVoitures.Controllers
 
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Details(int vehicleFileID)
+        {
+            Listing? listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
+            
+            if (listing is null)
+            {
+                TempData["Error"] = $"Détails de l'annonce impossible : identifiant du dossier introuvable ({vehicleFileID})";
+                return RedirectToAction("Index", "Listing");
+            }
+
+            ListingViewModel viewModel = MapToListingViewModel(listing);            
+
+            return View("Details", viewModel);
+        }
+
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
@@ -240,7 +256,7 @@ namespace ExpressVoitures.Controllers
             return (vehicle, error);
 
         }
-        
+
         private (bool isValid, string errorKey, string erroMessage) ServerValidation(ListingViewModel viewModel)
         {
             string message = string.Empty;
