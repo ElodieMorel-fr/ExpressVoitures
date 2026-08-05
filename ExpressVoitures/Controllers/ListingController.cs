@@ -112,7 +112,21 @@ namespace ExpressVoitures.Controllers
             }
             return View("CreateEdit", viewModel);
         }
-     
+
+        [HttpGet]
+        public async Task<IActionResult> EditByVehicleID(int vehicleFileID)
+        {
+            Listing? listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
+            if (listing is null)
+            {
+                TempData["Error"] = $"Détails de l'annonce impossible : identifiant du dossier introuvable ({vehicleFileID})";
+                return RedirectToAction("Index", "Listing");
+            }
+            ListingViewModel viewModel = MapToListingViewModel(listing);
+            viewModel.FormAction = FormAction.Edit;
+            return View("CreateEdit", viewModel);
+        }
+
 
         [HttpGet]
         public async Task<IActionResult> Index()

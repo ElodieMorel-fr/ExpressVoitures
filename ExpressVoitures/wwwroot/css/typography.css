@@ -36,10 +36,22 @@ a {
 
 .a-back-class {
     font-size: 0.875rem;
-    color: var(--main-color-light-main);
+    color: var(--main-color-light-main);    
 }
 
 .a-delete-class {
     font-size: 1rem;
     color: var(--main-color-danger);
+}
+
+.a-action-class {
+    font-size: 1rem;
+    color: var(--main-color-light-main);    
+    margin-right:1rem;
+}
+
+@media (max-width: 640px) {
+    .a-action-class {     
+        margin-right: 0.5rem;
+    }
 }

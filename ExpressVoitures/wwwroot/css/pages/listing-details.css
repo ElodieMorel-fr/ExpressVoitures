@@ -3,7 +3,6 @@
     max-width: 80%;    
 }
 
-
 img {
     max-width: 100%;
     height: auto;
@@ -13,10 +12,15 @@ img {
     margin-top: 1.5rem;
 }
 
+.admin-container
+{
+    margin-bottom:2rem;    
+}
+
 /* Mobile : on passe en 1 colonne, la grille devient linéaire */
 @media (max-width: 640px) {
-    .listing-item-container {        
-        min-width: 100%;        
+    .listing-item-container {
+        min-width: 100%;
     }
 
     img {
