@@ -39,7 +39,7 @@ namespace ExpressVoitures.Models.Entities
 
         public override string ToString()
         {
-            return $"{Trim?.Model?.Brand?.BrandName.ToUpper()} {Trim?.Model?.ModelName.ToUpper()} {Trim?.TrimName.ToUpper()} {VINCode.ToUpper()}";
+            return $"{Trim?.Model?.Brand?.BrandName.ToUpper()} {Trim?.Model?.ModelName.ToUpper()} {Trim?.TrimName.ToUpper()}";
             
         }
 

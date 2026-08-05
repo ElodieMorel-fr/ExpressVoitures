@@ -9,10 +9,16 @@
     <a asp-action="Create" asp-controller="Vehicle" class="btn btn-primary a-create-class">+ Ajouter une voiture</a>
 </btn>
 
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @Html.Raw(TempData["Success"])
+    </div>
+}
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">
-        @TempData["Error"]
+        @Html.Raw(TempData["Error"])
     </div>
 }
 <div class="listings-container">

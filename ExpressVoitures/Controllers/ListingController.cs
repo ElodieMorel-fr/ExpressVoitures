@@ -4,7 +4,6 @@ using ExpressVoitures.Models.ViewModels;
 using ExpressVoitures.Models.ViewModels.Enums;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-using System.Reflection;
 using System.Web;
 
 namespace ExpressVoitures.Controllers
@@ -13,16 +12,16 @@ namespace ExpressVoitures.Controllers
     {
         private readonly IVehicleService _vehicleService;
         private readonly IPricingService _pricingService;
-        private readonly IListingService _listingService;        
+        private readonly IListingService _listingService;
 
         public ListingController(IVehicleService vehicleService, IPricingService pricingService, IListingService listingService)
         {
             _vehicleService = vehicleService;
             _pricingService = pricingService;
-            _listingService = listingService;            
-            
+            _listingService = listingService;
+
         }
-       
+
 
         [HttpGet]
         public async Task<IActionResult> Create(string vinCode)
@@ -62,7 +61,7 @@ namespace ExpressVoitures.Controllers
                 {
                     TempData["Error"] = $"Votre voiture n'a pu être publiée : {ex.Message}";
                 }
-                
+
                 return RedirectToAction("Index", "Vehicle");
             }
             return View("CreateEdit",viewModel);
@@ -98,7 +97,7 @@ namespace ExpressVoitures.Controllers
             }
 
             if (ModelState.IsValid)
-            {                
+            {
                 try
                 {
                     await _listingService.UpdateAsync(MapToListing(viewModel), viewModel.PhotoFile);
@@ -113,7 +112,7 @@ namespace ExpressVoitures.Controllers
             }
             return View("CreateEdit", viewModel);
         }
-
+     
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -123,15 +122,15 @@ namespace ExpressVoitures.Controllers
             foreach (var listing in listings)
             {
                 viewModels.Add(MapToListingViewModel(listing));
-            }            
+            }
 
             return View(viewModels);
-            
+
         }
 
         [HttpPost]
         public async Task<IActionResult> Unpublish(int vehicleFileID)
-        {            
+        {
             try
             {
                 await _listingService.MarkUnavailableAsync(vehicleFileID);
@@ -139,7 +138,7 @@ namespace ExpressVoitures.Controllers
             catch (Exception ex)
             {
 
-                TempData["Error"] = $"Impossible de retirer l'annonce : {ex.Message}";                
+                TempData["Error"] = $"Impossible de retirer l'annonce : {ex.Message}";
             }
 
             return RedirectToAction("index");
@@ -150,18 +149,64 @@ namespace ExpressVoitures.Controllers
         public async Task<IActionResult> Details(int vehicleFileID)
         {
             Listing? listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
-            
+
             if (listing is null)
             {
                 TempData["Error"] = $"Détails de l'annonce impossible : identifiant du dossier introuvable ({vehicleFileID})";
                 return RedirectToAction("Index", "Listing");
             }
 
-            ListingViewModel viewModel = MapToListingViewModel(listing);            
+            ListingViewModel viewModel = MapToListingViewModel(listing);
 
             return View("Details", viewModel);
-        }      
-        
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int vehicleFileID)
+        {
+            Listing? listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
+
+            if (listing is null)
+            {
+                TempData["Error"] = $"Suppression de l'annonce impossible : identifiant du dossier introuvable ({vehicleFileID})";
+                return RedirectToAction("Index", "Listing");
+            }
+
+            ListingViewModel viewModel = MapToListingViewModel(listing);
+
+            return View("Delete", viewModel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(int vehicleFileID)
+        {
+            bool? isDeleted = null;
+            (Listing? listing, string error) = await GetListingAsync(vehicleFileID);
+            if (listing is null)
+            {
+                TempData["Error"] = $"Suppression de l'annonce impossible : {error}";
+                return RedirectToAction("Index", "Listing");
+            }
+
+            string listingTitle = HttpUtility.HtmlEncode(listing.ToString());
+            try
+            {
+                isDeleted = await _listingService.DeleteAsync(listing);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+                return RedirectToAction("Index");
+            }
+
+            if (isDeleted is true)
+                TempData["Success"] = $"<p>L'annonce <strong>{listingTitle}</strong> a bien été supprimée</p>";
+            else
+                TempData["Error"] = $"<p>L'annonce <strong>{listingTitle}</strong> n'a pas pu être supprimée!</p>";
+
+            return RedirectToAction(nameof(Index));
+
+        }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
@@ -186,12 +231,12 @@ namespace ExpressVoitures.Controllers
                 IsAvailable = vehicle.VehicleFile?.Listing?.IsAvailable ?? true,
                 Year = vehicle.Year.ToString()
             };
-            
+
             return viewModel;
         }
 
         private ListingViewModel MapToListingViewModel(Listing listing)
-        {            
+        {
             decimal? salePrice = _pricingService.GetSalePrice(listing.VehicleFile?.PurchasePrice, listing.VehicleFile?.RepairCost);
             Vehicle? vehicle = listing.VehicleFile?.Vehicle;
             var viewModel = new ListingViewModel()
@@ -242,7 +287,29 @@ namespace ExpressVoitures.Controllers
 
             return (vehicle, error);
 
-        }                
+        }
+
+        private async Task<(Listing? listing, string error)> GetListingAsync(int vehicleFileID)
+        {
+            Listing? listing = null;
+            string error = string.Empty;
+
+            if (vehicleFileID == 0)
+            {
+                error = "l'identifiant n'a pas été fourni!";
+
+            }
+            else
+            {
+                listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
+                if (listing is null)
+                {
+                    error = $"l'annonce n'a pas été trouvée en base (identifiant : {vehicleFileID})";
+                }
+            }
+            return (listing, error);
+
+        }
 
         private (bool isValid, string errorKey, string erroMessage) ServerValidation(ListingViewModel viewModel)
         {
@@ -261,7 +328,7 @@ namespace ExpressVoitures.Controllers
                 valid = false;
                 key = "PhotoFile";
                 message = "L'image est obligatoire";
-            }   
+            }
 
             else if (viewModel.PhotoFile is not null && !viewModel.PhotoFile.ContentType.StartsWith("image"))
             {
