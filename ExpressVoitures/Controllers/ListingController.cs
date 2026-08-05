@@ -4,6 +4,8 @@ using ExpressVoitures.Models.ViewModels;
 using ExpressVoitures.Models.ViewModels.Enums;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.Reflection;
+using System.Web;
 
 namespace ExpressVoitures.Controllers
 {
@@ -53,16 +55,12 @@ namespace ExpressVoitures.Controllers
             {
                 try
                 {
-                    //Upload de la photo si besoin
-                    if (viewModel.PhotoFile is not null)
-                        viewModel.PhotoUrl = await _listingService.UploadPhotoAsync(viewModel.PhotoFile);
-
-                    await _listingService.CreateAsync(MapToListing(viewModel));
-                    TempData["Success"] = "L'annonce a été créée avec succès";
+                    await _listingService.CreateAsync(MapToListing(viewModel), viewModel.PhotoFile);
+                    TempData["Success"] = "Merci! Votre voiture a bien été publiée";
                 }
                 catch (Exception ex)
                 {
-                    TempData["Error"] = $"L'annonce n'a pu être créée : {ex.Message}";
+                    TempData["Error"] = $"Votre voiture n'a pu être publiée : {ex.Message}";
                 }
                 
                 return RedirectToAction("Index", "Vehicle");
@@ -103,18 +101,7 @@ namespace ExpressVoitures.Controllers
             {                
                 try
                 {
-                    //Upload de la photo si besoin
-                    if (viewModel.PhotoFile is not null)
-                    {
-                        viewModel.PhotoUrl = await _listingService.UploadPhotoAsync(viewModel.PhotoFile);
-
-                        //Suppression de l'ancienne photo si besoin
-                        var deleteResult = await _listingService.DeletePhotoByKeyAsync(viewModel.VehicleFileID ?? 0);
-                        if (deleteResult.isDelete is not null && !deleteResult.isDelete.Value)
-                            TempData["Error"] = $"Echec de suppression de l'ancienne photo : {deleteResult.errorMessage}";
-                    }                        
-
-                    await _listingService.UpdateAsync(MapToListing(viewModel));
+                    await _listingService.UpdateAsync(MapToListing(viewModel), viewModel.PhotoFile);
                     TempData["Success"] = "L'annonce a été modifiée avec succès";
                 }
                 catch (Exception ex)
@@ -173,8 +160,8 @@ namespace ExpressVoitures.Controllers
             ListingViewModel viewModel = MapToListingViewModel(listing);            
 
             return View("Details", viewModel);
-        }
-
+        }      
+        
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
@@ -255,7 +242,7 @@ namespace ExpressVoitures.Controllers
 
             return (vehicle, error);
 
-        }
+        }                
 
         private (bool isValid, string errorKey, string erroMessage) ServerValidation(ListingViewModel viewModel)
         {

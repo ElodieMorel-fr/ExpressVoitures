@@ -8,16 +8,18 @@ namespace ExpressVoitures.Models.Services
         /// Crée en base une annonce, de manière asynchrone
         /// </summary>
         /// <param name="listing">Annonce à créer</param>
+        /// <param name="photoFile">Fichier photo fourni pour l'image</param>
         /// <returns>Task représentant l'opération asynchrone dont le résulat contient l'annonce créée</returns>
-        Task<Listing> CreateAsync(Listing listing);
+        Task<Listing> CreateAsync(Listing listing, IFormFile? photoFile = null);
 
 
         /// <summary>
         /// Modifie une annonce, de manière asynchrnone
         /// </summary>
         /// <param name="listing">Annonce à modifier</param>
+        /// <param name="photoFile">Fichier photo fourni lors d'une modification de l'image</param>
         /// <returns>Task représentant l'opération asynchrone dont le résulat contient l'annonce modifiée</returns>
-        Task<Listing> UpdateAsync(Listing listing);
+        Task<Listing> UpdateAsync(Listing listing, IFormFile? photoFile=null);
 
 
         /// <summary>
@@ -26,27 +28,7 @@ namespace ExpressVoitures.Models.Services
         /// <param name="listing">Annonce à supprimer</param>
         /// <returns>Task représentant l'opération asynchrone dont le résultat contient true si la suppression a réussi
         /// et false dans le cas contraire</returns>
-        Task<bool> DeleteAsync(Listing listing);
-
-        /// <summary>
-        /// Upload le fichier image sur le serveur et renvoie l'URL publique permettant d'y accéder
-        /// </summary>
-        /// <param name="fileToUpload">fichier image à uploader</param>
-        /// <returns>Task représentant l'opération asynchrone dont le résultat contient l'URL publique permettant d'accéder à l'image</returns>
-        Task<string> UploadPhotoAsync(IFormFile fileToUpload);
-
-        /// <summary>
-        /// Supprime physiquement le fichier image associé à un dossier de véhicule
-        /// </summary>
-        /// <param name="fileVehicleID">identifiant du dossier de véhicule</param>
-        /// <returns>
-        /// Task représentant l'opération asynchrone dont le résultat contient :
-        /// - true si la suppression a réussi,
-        /// - false si la suppression a échoué,
-        /// - null si aucune suppression n'était nécessaire.
-        /// En cas d'échec, errorMessage contient le détail.
-        /// </returns>
-        Task<(bool? isDelete, string? errorMessage)> DeletePhotoByKeyAsync(int fileVehicleID);
+        Task<bool> DeleteAsync(Listing listing);       
                 
         /// <summary>
         /// Récupère de manière asynchrone les annonces disponibles dont le véhicule
