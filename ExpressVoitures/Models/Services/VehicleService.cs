@@ -100,9 +100,13 @@ namespace ExpressVoitures.Models.Services
             if (existingVehicle.VehicleFile.Listing == null)
             {
                 var existingListing = await _unitOfWork.ListingRepository.GetByIDAsync(existingVehicle.VehicleFile.VehicleFileID);
-                if (existingListing != null)
+                if (existingListing != null)                 
                     existingVehicle.VehicleFile.Listing = existingListing;
             }
+
+            if (existingVehicle.VehicleFile.Listing != null)
+                throw new InvalidOperationException($"Impossible de supprimer la voiture '{vehicle.ToString()}' car une annonce existe");
+
 
             //Suppression du dossier et de l'annonce liés au véhicule si necessaire
             if (existingVehicle.VehicleFile.Listing != null)

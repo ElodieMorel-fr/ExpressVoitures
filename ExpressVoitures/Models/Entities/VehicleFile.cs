@@ -61,7 +61,7 @@ namespace ExpressVoitures.Models.Entities
         /// <summary>
         /// Annonce associée au dossier.
         /// </summary>
-        public Listing Listing { get; set; } = null!;
+        public Listing? Listing { get; set; } = null!;
 
         public override string ToString()
         {
