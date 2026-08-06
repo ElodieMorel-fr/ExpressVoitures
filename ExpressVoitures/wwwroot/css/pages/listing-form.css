@@ -1,6 +1,8 @@
 ﻿img {
-    width: 25.688rem;    
-    height: 19.75rem;
+    width: 100%;
+    max-width: 25.688rem;
+    aspect-ratio: 25.688 / 19.75;
+    height: auto;    
     box-shadow: 0px 4px 34px 20px #00000008;
     border-radius: 5px;
     object-fit: contain;
