@@ -20,7 +20,7 @@
 <h1>@ViewData["Title"]</h1>
 <h2>Les champs * sont obligatoires</h2>
 <div>
-    <a asp-action="Index" asp-controller="vehicle" class="a-back-class"> Retour</a>
+    <a asp-action="Index" asp-controller="@Model.ReturnController" class="a-back-class"> Retour</a>
 </div>
 
 <form asp-action="@formAction" method="post" enctype="multipart/form-data">
@@ -75,6 +75,8 @@
     <div class="form-group">            
         <input hidden asp-for="VehicleFileID"/>
         <input hidden asp-for="PhotoUrl" />
+        <input hidden asp-for="FormAction"/>
+        <input hidden asp-for="ReturnController" />
         <input type="submit" value="@buttonText" class="btn btn-primary" />
     </div>
 </form>

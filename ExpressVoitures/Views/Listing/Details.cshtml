@@ -1,6 +1,6 @@
 @model ExpressVoitures.Models.ViewModels.ListingViewModel
 <div>
-    <a asp-action="Index" asp-controller="Listing" class="a-back-class"> Retour</a>
+    <a asp-action="Index" asp-controller="@Model.ReturnController" class="a-back-class"> Retour</a>
 </div>
 
 <div class="listing-item-container">
@@ -10,8 +10,8 @@
     <div class="vehicle-description-container">
         <div class="admin-container">
             <div>Vous avez publié cette annonce, vous pouvez la : </div>
-            <a asp-action="EditByVehicleID" asp-controller="Listing" asp-route-vehicleFileID="@Model.VehicleFileID" class="a-action-class"> Modifier</a>
-            <a asp-action="Delete" asp-controller="Listing" asp-route-vehicleFileID="@Model.VehicleFileID" class="a-delete-class"> Supprimer</a>
+            <a asp-action="Edit" asp-controller="Listing" asp-route-vehicleFileID="@Model.VehicleFileID" asp-route-returnController="@Model.ReturnController" class="a-action-class"> Modifier</a>
+            <a asp-action="Delete" asp-controller="Listing" asp-route-vehicleFileID="@Model.VehicleFileID" asp-route-returnController="@Model.ReturnController" class="a-delete-class"> Supprimer</a>
         </div>
         <p><strong>@Model.SalePrice</strong></p>
         <p>@Model.Year</p>

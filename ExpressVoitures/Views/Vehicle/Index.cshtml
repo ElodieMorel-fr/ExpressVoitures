@@ -8,10 +8,9 @@
 }
 
 <h1>@ViewData["Title"]</h1>
-
-<p>
-    <a asp-action="Create">Nouvelle voiture</a>
-</p>
+<btn>
+    <a asp-action="Create" class="btn btn-primary a-create-class">Ajouter une voiture</a>
+</btn>
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">
@@ -20,7 +19,7 @@
 }
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger">
+    <div class="alert alert-danger">        
         @TempData["Error"]
     </div>
 }
@@ -43,7 +42,7 @@
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
+        @foreach (var item in Model) {
     
             if(item.ListingFormAction == FormAction.Create)
             {
@@ -52,10 +51,10 @@
             }            
             else
             {                
-                listingFormAction = "Edit";
+                listingFormAction = "DetailByVINCode";
                 listingText = "Annonce";
-            }    
-        
+            }     
+            
             <tr>
                 <td>
                     @Html.DisplayFor(model => item.VINCode)
@@ -86,8 +85,7 @@
                     @Html.DisplayFor(model => item.SaleDate)
                 </td>              
                 <td>
-                    <a asp-action="Edit" asp-route-vinCode="@item.VINCode">Modifier</a><br />
-                    <a asp-action="Delete" asp-route-vinCode="@item.VINCode">Supprimer</a><br />
+                    <a asp-action="Details" asp-route-vinCode="@item.VINCode">Detail</a><br />                 
                     <a asp-action="@listingFormAction" asp-controller="Listing" asp-route-vinCode="@item.VINCode">@listingText</a>
 
                 </td>

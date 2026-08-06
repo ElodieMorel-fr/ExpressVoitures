@@ -35,7 +35,8 @@ namespace ExpressVoitures.Controllers
             }
 
             ListingViewModel viewModel = MapToListingViewModel(vehicle);
-
+            viewModel.ReturnController = "Vehicle";
+            
             return View("CreateEdit",viewModel);
         }
 
@@ -51,36 +52,34 @@ namespace ExpressVoitures.Controllers
             }
 
             if (ModelState.IsValid)
-            {
+            {                
                 try
-                {
+                {  
                     await _listingService.CreateAsync(MapToListing(viewModel), viewModel.PhotoFile);
-                    TempData["Success"] = "Merci! Votre voiture a bien été publiée";
+                    TempData["Success"] = $"Merci! Votre voiture '{viewModel.ToString()}' a bien été publiée";
                 }
                 catch (Exception ex)
                 {
-                    TempData["Error"] = $"Votre voiture n'a pu être publiée : {ex.Message}";
+                    TempData["Error"] = $"Votre voiture '{viewModel.ToString()}' n'a pu être publiée : {ex.Message}";
                 }
 
-                return RedirectToAction("Index", "Vehicle");
+                return RedirectToAction("Index", viewModel.ReturnController);
             }
             return View("CreateEdit",viewModel);
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit(string vinCode)
+        public async Task<IActionResult> Edit(int vehicleFileID, string returnController)
         {
-
-            (Vehicle? vehicle, string error) = await GetVehicleAsync(vinCode);
-            if (vehicle is null)
+            (Listing? listing, string error) = await GetListingAsync(vehicleFileID);            
+            if (listing is null)
             {
                 TempData["Error"] = $"Modification de l'annonce impossible : {error}";
-                return RedirectToAction("Index", "Vehicle");
+                return RedirectToAction("Index", returnController);
             }
-
-            ListingViewModel viewModel = MapToListingViewModel(vehicle);
+            ListingViewModel viewModel = MapToListingViewModel(listing);
             viewModel.FormAction = FormAction.Edit;
-
+            viewModel.ReturnController = returnController;            
             return View("CreateEdit", viewModel);
         }
 
@@ -92,41 +91,25 @@ namespace ExpressVoitures.Controllers
             if(!isValid)
             {
                 ModelState.AddModelError(errorKey, erroMessage);
-                viewModel.FormAction = FormAction.Edit;
                 return View("CreateEdit", viewModel);
             }
 
             if (ModelState.IsValid)
-            {
+            {                
                 try
                 {
                     await _listingService.UpdateAsync(MapToListing(viewModel), viewModel.PhotoFile);
-                    TempData["Success"] = "L'annonce a été modifiée avec succès";
+                    TempData["Success"] = $"Votre annonce '{viewModel.ToString()}' a bien été modifiée";
                 }
                 catch (Exception ex)
                 {
-                    TempData["Error"] = $"L'annonce n'a pu être modifiée : {ex.Message}";
+                    TempData["Error"] = $"Votre annonce '{viewModel.ToString()}' n'a pas pu être modifiée : {ex.Message}";
                 }
 
-                return RedirectToAction("Index", "Vehicle");
+                return RedirectToAction("Index", viewModel.ReturnController);
             }
             return View("CreateEdit", viewModel);
         }
-
-        [HttpGet]
-        public async Task<IActionResult> EditByVehicleID(int vehicleFileID)
-        {
-            Listing? listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
-            if (listing is null)
-            {
-                TempData["Error"] = $"Détails de l'annonce impossible : identifiant du dossier introuvable ({vehicleFileID})";
-                return RedirectToAction("Index", "Listing");
-            }
-            ListingViewModel viewModel = MapToListingViewModel(listing);
-            viewModel.FormAction = FormAction.Edit;
-            return View("CreateEdit", viewModel);
-        }
-
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -162,47 +145,59 @@ namespace ExpressVoitures.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int vehicleFileID)
         {
-            Listing? listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
-
+            (Listing? listing, string error) = await GetListingAsync(vehicleFileID);
             if (listing is null)
             {
-                TempData["Error"] = $"Détails de l'annonce impossible : identifiant du dossier introuvable ({vehicleFileID})";
+                TempData["Error"] = $"Détails de l'annonce impossible : {error}";
                 return RedirectToAction("Index", "Listing");
             }
 
-            ListingViewModel viewModel = MapToListingViewModel(listing);
-
+            ListingViewModel viewModel = MapToListingViewModel(listing);            
             return View("Details", viewModel);
         }
 
         [HttpGet]
-        public async Task<IActionResult> Delete(int vehicleFileID)
+        public async Task<IActionResult> DetailByVINCode(string vinCode)
         {
-            Listing? listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
 
-            if (listing is null)
+            (Vehicle? vehicle, string error) = await GetVehicleAsync(vinCode);
+            if (vehicle is null)
             {
-                TempData["Error"] = $"Suppression de l'annonce impossible : identifiant du dossier introuvable ({vehicleFileID})";
-                return RedirectToAction("Index", "Listing");
+                TempData["Error"] = $"Détails de l'annonce impossible : {error}";
+                return RedirectToAction("Index", "Vehicle");
             }
 
-            ListingViewModel viewModel = MapToListingViewModel(listing);
-
-            return View("Delete", viewModel);
+            ListingViewModel viewModel = MapToListingViewModel(vehicle);            
+            viewModel.ReturnController = "Vehicle";
+            return View("Details", viewModel);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> DeleteConfirmed(int vehicleFileID)
+        [HttpGet]
+        public async Task<IActionResult> Delete(int vehicleFileID, string returnController)
         {
-            bool? isDeleted = null;
             (Listing? listing, string error) = await GetListingAsync(vehicleFileID);
             if (listing is null)
             {
                 TempData["Error"] = $"Suppression de l'annonce impossible : {error}";
-                return RedirectToAction("Index", "Listing");
+                return RedirectToAction("Index", returnController);
             }
 
-            string listingTitle = HttpUtility.HtmlEncode(listing.ToString());
+            ListingViewModel viewModel = MapToListingViewModel(listing);
+            viewModel.ReturnController = returnController;
+            return View("Delete", viewModel);            
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(ListingViewModel viewModel)
+        {
+            bool? isDeleted = null;
+            (Listing? listing, string error) = await GetListingAsync(viewModel.VehicleFileID??0);
+            if (listing is null)
+            {
+                TempData["Error"] = $"Suppression de l'annonce '{viewModel.ToString()}' impossible : {error}";
+                return RedirectToAction("Index", viewModel.ReturnController);
+            }
+                        
             try
             {
                 isDeleted = await _listingService.DeleteAsync(listing);
@@ -210,15 +205,15 @@ namespace ExpressVoitures.Controllers
             catch (Exception ex)
             {
                 TempData["Error"] = ex.Message;
-                return RedirectToAction("Index");
+                return RedirectToAction("Index", viewModel.ReturnController);
             }
 
             if (isDeleted is true)
-                TempData["Success"] = $"<p>L'annonce <strong>{listingTitle}</strong> a bien été supprimée</p>";
+                TempData["Success"] = $"Votre annonce '{listing.ToString()}' a bien été supprimée";
             else
-                TempData["Error"] = $"<p>L'annonce <strong>{listingTitle}</strong> n'a pas pu être supprimée!</p>";
+                TempData["Error"] = $"Votre annonce '{listing.ToString()}' n'a pas pu être supprimée!";
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", viewModel.ReturnController);
 
         }
 

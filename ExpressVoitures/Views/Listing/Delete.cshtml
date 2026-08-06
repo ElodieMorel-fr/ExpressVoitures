@@ -7,10 +7,10 @@
 <h1>@ViewData["Title"]</h1>
 <h2>Etes vous certain(e) de vouloire supprimer cette annonce ?</h2>
 <div>
-    <a asp-action="Index" class="a-back-class">Retour</a>
+    <a asp-action="Index" asp-controller="@Model.ReturnController"  class="a-back-class">Retour</a>
 </div>
 
-<form asp-action="DeleteConfirmed">
+<form asp-action="DeleteConfirmed" method="post">
     <div class="listing-item-container">
         <div class="photo-container">
             <img src="@Model.PhotoUrl" />
@@ -28,6 +28,7 @@
     </div>        
     <div class="form-group">
         <input type="hidden" asp-for="VehicleFileID" />
+        <input type="hidden" asp-for="ReturnController" />
         <input type="submit" value="Supprimer" class="btn btn-danger" />
     </div>
         

@@ -35,5 +35,12 @@ namespace ExpressVoitures.Models.ViewModels
         [Display(Name = "Année")]
         public string Year { get; set; } = string.Empty;
 
+        public string ReturnController { get; set; } = "Listing";
+
+        public override string ToString()
+        {
+            return $"{Year} {BrandName.ToUpper()} {ModelName.ToUpper()} {TrimName.ToUpper()}";            
+        }
+
     }
 }

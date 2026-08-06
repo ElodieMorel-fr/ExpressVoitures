@@ -12,13 +12,13 @@
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">
-        @Html.Raw(TempData["Success"])
+        @TempData["Success"]
     </div>
 }
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">
-        @Html.Raw(TempData["Error"])
+        @TempData["Error"]
     </div>
 }
 <div class="listings-container">
