@@ -25,19 +25,18 @@
 }
 <table class="table">
     <thead>
-        <tr>
-            <th>@Html.DisplayNameFor(model => model.VINCode)</th>
+        <tr>            
             <th>@Html.DisplayNameFor(model => model.Year)</th>
             <th>
                 @Html.DisplayNameFor(model => model.BrandName)<br />
                 @Html.DisplayNameFor(model => model.ModelName)<br />
                 @Html.DisplayNameFor(model => model.TrimName)
             </th>
-            <th>Achat</th>
-            <th>Réparations</th>            
-            <th>@Html.DisplayNameFor(model => model.SaleAvailabilityDate)</th>
+            <th class="hide-max-mobile">Achat</th>
+            <th class="hide-max-mobile">Réparations</th>
+            <th class="hide-max-tablet">@Html.DisplayNameFor(model => model.SaleAvailabilityDate)</th>
             <th>@Html.DisplayNameFor(model => model.SalePrice)</th>
-            <th>@Html.DisplayNameFor(model => model.SaleDate)</th>
+            <th class="hide-max-mobile">@Html.DisplayNameFor(model => model.SaleDate)</th>
             <th></th>
         </tr>
     </thead>
@@ -55,10 +54,7 @@
                 listingText = "Annonce";
             }     
             
-            <tr>
-                <td>
-                    @Html.DisplayFor(model => item.VINCode)
-                </td>
+            <tr>                
                 <td>
                     @Html.DisplayFor(model => item.Year)
                 </td>
@@ -67,21 +63,21 @@
                     @Html.DisplayFor(model => item.ModelName)<br />
                     @Html.DisplayFor(model => item.TrimName)
                 </td>
-                <td>
+                <td class="hide-max-mobile">
                     @Html.DisplayFor(model => item.PurchaseDate)<br />                
                     @Html.DisplayFor(model => item.PurchasePrice)
                 </td>
-                <td>
+                <td class="hide-max-mobile">
                     @Html.DisplayFor(model => item.RepairDetails) <br />               
                     @Html.DisplayFor(model => item.RepairCost)
                 </td>
-                <td>
+                <td class="hide-max-tablet">
                     @Html.DisplayFor(model => item.SaleAvailabilityDate)
                 </td>
                 <td>
                     @Html.DisplayFor(model => item.SalePrice)
                 </td>
-                <td>
+                <td class="hide-max-mobile">
                     @Html.DisplayFor(model => item.SaleDate)
                 </td>              
                 <td>

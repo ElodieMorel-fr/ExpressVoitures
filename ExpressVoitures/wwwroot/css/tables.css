@@ -10,3 +10,16 @@ th {
     font-weight: 700;
     color: var(--main-color-light-main);
 }
+
+@media (max-width: 640px) {
+    .hide-max-tablet {
+        display: none;
+    }
+    
+}
+
+@media (max-width: 768px) {
+    .hide-max-mobile {
+        display: none;
+    }
+}
