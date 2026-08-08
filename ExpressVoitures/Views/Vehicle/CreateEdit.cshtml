@@ -28,7 +28,7 @@
         <label asp-for="VINCode" class="control-label"></label>                
         @if (Model.FormAction == FormAction.Create)
         {
-            <input asp-for="VINCode" class="form-control" />
+            <input asp-for="VINCode" class="form-control" autofocus/>
         }
 
         else
@@ -41,7 +41,7 @@
             
     <div class="form-group">
         <label asp-for="Year" class="control-label"></label>
-        <input asp-for="Year" class="form-control"/>
+        <input asp-for="Year" class="form-control" autofocus/>
         <span asp-validation-for="Year" class="text-danger"></span>
     </div>
 
