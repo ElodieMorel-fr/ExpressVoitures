@@ -25,6 +25,7 @@ namespace ExpressVoitures.Models.ViewModels
         public IFormFile? PhotoFile { get; set; }
 
         [Display(Name = "Prix de vente")]
+        [Required(ErrorMessage ="Le prix de vente ne peut pas être obtenu : le coût des réparations de la voiture n'a pas été renseigné dans l'inventaire!")]
         public string SalePrice { get; init; } = string.Empty;
 
         public FormAction FormAction { get; set; } = FormAction.Create;
