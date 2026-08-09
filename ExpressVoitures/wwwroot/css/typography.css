@@ -27,6 +27,10 @@ strong {
     padding-right: 1rem;
 }
 
+.only-alert-color {
+    color: var(--main-color-danger);
+}
+
 
 /*Gestion des liens*/
 a {

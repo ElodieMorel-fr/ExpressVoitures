@@ -5,10 +5,7 @@
 }
 
 <h1>@ViewData["Title"]</h1>
-<h2>Etes vous certain(e) de vouloir supprimer cette marque ?</h2>
-<div>
-    <a asp-action="Index" class="a-back-class">Retour</a>
-</div>
+<h2 class="only-alert-color">Etes vous certain(e) de vouloir supprimer cette marque ?</h2>
 <form asp-action="DeleteConfirmed" method="post" asp-route-brandId="@Model.Id">
     <dl>
         <dt>
@@ -19,7 +16,8 @@
         </dd>
     </dl>
     
-    <div>
-        <input type="submit" value="Supprimer" class="btn btn-danger" />
+    <div class="form-group-btn">
+        <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+        <input type="submit" value="Supprimer" class="btn btn-danger" />        
     </div>    
 </form>
