@@ -5,9 +5,9 @@
 }
 
 <h1><strong>@ViewBag.BrandName @Model.ParentName</strong> - @ViewData["Title"]</h1>
-<btn>
-    <a asp-action="Create" asp-route-modelId="@Model.ParentID" class="btn btn-primary a-create-class">Ajouter une finition</a>
-</btn>
+<div class="btn-container">
+    <a asp-action="Create" asp-route-modelId="@Model.ParentID" class="btn btn-primary a-create-class">+ Ajouter une finition</a>
+</div>
 
 
 @if (TempData["Success"] != null)

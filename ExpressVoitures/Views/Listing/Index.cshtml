@@ -5,9 +5,9 @@
 }
 
 <h1>@ViewData["Title"] </h1>
-<btn>
+<div class="btn-container">
     <a asp-action="Create" asp-controller="Vehicle" class="btn btn-primary a-create-class">+ Ajouter une voiture</a>
-</btn>
+</div>
 
 @if (TempData["Success"] != null)
 {

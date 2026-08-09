@@ -53,10 +53,10 @@
 
 
 /*Gestion des boutons de création*/
-btn {
+.btn-container {
     display: flex;
     flex-direction: column;
-    align-self: center;
+    align-self: center;    
 }
 
 .a-create-class {
