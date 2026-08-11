@@ -46,7 +46,7 @@ img {
 
 /* ===== RESPONSIVE ===== */
 
-/* Tablette : on réduit un peu l'image et le décalage du bouton */
+/* Tablette + ordinateur portable : on réduit un peu l'image et le décalage du bouton */
 @media (max-width: 992px) {
     .listings-container {
         --img-width: 20rem;        
