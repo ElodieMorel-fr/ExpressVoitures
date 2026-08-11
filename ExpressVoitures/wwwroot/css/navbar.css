@@ -1,0 +1,65 @@
+﻿.navbar {
+    font-family: var(--main-font-family-title);
+    padding-bottom: 5rem;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--main-color-font) !important;
+    margin-left: 4.6rem;
+    letter-spacing: -7%;
+}
+
+.nav-link {
+    font-weight: 400;
+    font-size: 0.875rem;
+    margin-right: 4.6rem;
+}
+
+.nav-link:hover, .nav-link.active {
+    font-weight: 700;
+}
+
+
+/*Mobile*/
+@media (max-width: 640px) {
+    .navbar-brand {
+        margin-left: 0rem !important;        
+    }
+    .navbar {     
+        padding-bottom: 1rem;
+    }
+
+}
+
+/*Tablette*/
+@media (max-width: 768px) {
+    .navbar-brand {
+        margin-left: 1rem;
+     
+    }
+    .nav-link {     
+        margin-right: 1rem;
+    }
+    .navbar {
+        padding-bottom: 3rem;
+    }
+
+}
+
+/*Ordinateur portable*/
+@media (max-width: 992px) {
+    .navbar-brand {
+        margin-left: 2rem;
+    }
+
+    .nav-link {
+        margin-right: 2rem;
+    }
+
+    .navbar {
+        padding-bottom: 3rem;
+    }
+}
+
