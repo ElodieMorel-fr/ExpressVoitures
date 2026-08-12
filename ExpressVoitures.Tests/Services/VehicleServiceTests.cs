@@ -441,7 +441,7 @@ namespace ExpressVoitures.Tests.Services
         }
 
         [Fact]
-        public async Task DeleteAsync_ThrowException_WhenVehicleDoesNotExist()
+        public async Task DeleteAsync_ReturnFalse_WhenVehicleDoesNotExist()
         {
             //Arrange
             Vehicle vehicleToDelete = new Vehicle() { VINCode = "VF66666875454", Trim = GetNewTrim("Honda", "FRV", "LX", 4, 4, 4), TrimID = 4, Year = 2014 };
@@ -463,10 +463,49 @@ namespace ExpressVoitures.Tests.Services
         }
 
         [Fact]
+        public async Task DeleteAsync_ThrowException_WhenListingExists()
+        {
+            //Arrange            
+            Vehicle vehicleToDelete = GetInitialVehicles()[0];            
+
+            var vehicleRepository = new Mock<IVehicleRepository>();
+            vehicleRepository.Setup(repo => repo.GetByVINCodeAsync(vehicleToDelete.VINCode)).ReturnsAsync(vehicleToDelete);
+            var vehicleFileRepository = new Mock<IVehicleFileRepository>();
+            var listingRepository = new Mock<IListingRepository>();
+            listingRepository.Setup(repo => repo.GetByIDAsync(vehicleToDelete.VehicleFile.VehicleFileID)).ReturnsAsync(vehicleToDelete.VehicleFile.Listing);
+
+            var unitOfWork = new Mock<IUnitOfWork>();
+            unitOfWork.Setup(uow => uow.VehicleRepository).Returns(vehicleRepository.Object);
+            unitOfWork.Setup(uow => uow.VehicleFileRepository).Returns(vehicleFileRepository.Object);
+            unitOfWork.Setup(uow => uow.ListingRepository).Returns(listingRepository.Object);
+            var service = new VehicleService(unitOfWork.Object);
+            Exception? exceptionResult = null;
+
+            //Act
+            try
+            {
+                var result = await service.DeleteAsync(vehicleToDelete);
+            }
+            catch (Exception ex)
+            {
+                exceptionResult = ex;
+            }
+
+
+            //Assert
+            Assert.NotNull(exceptionResult);
+            listingRepository.Verify(repo => repo.Remove(It.IsAny<Listing>()), Times.Never);
+            vehicleFileRepository.Verify(repo => repo.Remove(vehicleToDelete.VehicleFile), Times.Never);
+            vehicleRepository.Verify(repo => repo.Remove(vehicleToDelete), Times.Never);
+            unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
         public async Task DeleteAsync_ReturnTrue_WhenInputIsCorrect()
         {
             //Arrange            
-            Vehicle vehicleToDelete = GetInitialVehicles()[0];        
+            Vehicle vehicleToDelete = GetInitialVehicles()[0];
+            vehicleToDelete.VehicleFile.Listing = null;
 
             var vehicleRepository = new Mock<IVehicleRepository>();
             vehicleRepository.Setup(repo => repo.GetByVINCodeAsync(vehicleToDelete.VINCode)).ReturnsAsync(vehicleToDelete);
@@ -485,7 +524,7 @@ namespace ExpressVoitures.Tests.Services
 
             //Assert
             Assert.True(result);
-            listingRepository.Verify(repo => repo.Remove(vehicleToDelete.VehicleFile.Listing), Times.Once);
+            listingRepository.Verify(repo => repo.Remove(It.IsAny<Listing>()), Times.Never);
             vehicleFileRepository.Verify(repo => repo.Remove(vehicleToDelete.VehicleFile), Times.Once);
             vehicleRepository.Verify(repo => repo.Remove(vehicleToDelete), Times.Once);
             unitOfWork.Verify(uow => uow.SaveChangesAsync(), Times.Once);

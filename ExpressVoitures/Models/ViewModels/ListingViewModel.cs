@@ -19,19 +19,29 @@ namespace ExpressVoitures.Models.ViewModels
         [Display(Name = "Description")]
         public string? Description { get; set; }
 
-        [Display(Name = "Photo")]
+        [Display(Name = "Visuel*")]        
         public string? PhotoUrl { get; set; }
-
-        [Display(Name = "Photo")]
+                
         public IFormFile? PhotoFile { get; set; }
 
         [Display(Name = "Prix de vente")]
+        [Required(ErrorMessage ="Le prix de vente ne peut pas être obtenu : le coût des réparations de la voiture n'a pas été renseigné dans l'inventaire!")]
         public string SalePrice { get; init; } = string.Empty;
 
         public FormAction FormAction { get; set; } = FormAction.Create;
 
-        [Display(Name = "Rendre l'annonce disponible")]
+        [Display(Name = "Réactiver l'annonce")]
         public bool IsAvailable { get; init; } = true;
+
+        [Display(Name = "Année")]
+        public string Year { get; set; } = string.Empty;
+
+        public string ReturnController { get; set; } = "Listing";
+
+        public override string ToString()
+        {
+            return $"{Year} {BrandName.ToUpper()} {ModelName.ToUpper()} {TrimName.ToUpper()}";            
+        }
 
     }
 }

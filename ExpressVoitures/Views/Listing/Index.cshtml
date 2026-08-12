@@ -1,77 +1,53 @@
 @model IEnumerable<ExpressVoitures.Models.ViewModels.ListingViewModel>
 
 @{
-    ViewData["Title"] = "Liste des annonces";
+    ViewData["Title"] = "Nos voitures";
 }
 
-<h1 class="text-center mb-5">@ViewData["Title"] </h1>
+<h1>@ViewData["Title"] </h1>
+<div class="btn-container">
+    <a asp-action="Create" asp-controller="Vehicle" class="btn btn-primary a-create-class">+ Ajouter une voiture</a>
+</div>
 
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">
         @TempData["Error"]
     </div>
 }
+<div class="listings-container">
+     @foreach (var item in Model)
+    {
+        <div class="listing-item-container">            
+            <div class="photo-container">
+                <a asp-action="Details" asp-route-vehicleFileID="@item.VehicleFileID" title="Détails de la voiture">
+                    <img src="@item.PhotoUrl" />
+                </a>                
+            </div>
+            <div class="vehicle-description-container">
+                <p><strong>@item.SalePrice</strong></p>
+                <p>@item.Year</p>
+                <p>@item.BrandName</p>
+                <p>@item.ModelName</p>
+                <p>@item.TrimName</p>              
+            </div>                               
+            <div class="listing-description-container">
+                <p class="listing-description"> @item.Description</p>
+            </div>            
+            <form asp-action="Unpublish" method="post" asp-route-vehicleFileID="@item.VehicleFileID" class="unpublish-container">
+                <input type="submit" value="x" class="btn btn-secondary btn-depublish" title="Retirer la voiture" />
+            </form>
+        </div>
+    }
+</div>
 
-<table class="table-borderless">
-
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr class="bg-secondary bg-opacity-10">
-                <td style="width:25%" class="bg-white""/>
-                <td style="width:2%" />
-                <td class="align-content-center" style="width:46%">
-                    <div class="d-flex justify-content-between mt-3" >                        
-                        <span class="text-start"><strong>@item.BrandName</strong></span>
-                        <span class="text-center">@item.ModelName - @item.TrimName</span>                    
-                        <span class="text-end text-info">@item.SalePrice</span>
-                    </div>
-                </td>
-                <td style="width:2%"/>
-                <td style="width:25%" class="bg-white" />
-
-            </tr>
-            <tr class="bg-secondary bg-opacity-10">
-                <td style="width:25%" class="bg-white" />
-                <td style="width:2%" />
-                <td class="text-center" style="width:46%">
-                    <img src="@item.PhotoUrl" class="img-fluid rounded mt-2 mb-2" />
-                </td>                                  
-                <td style="width:2%" />
-                <td style="width:25%" class="bg-white" />
-            </tr>
-
-            <tr class="bg-secondary bg-opacity-10">
-                <td style="width:25%" class="bg-white" />
-                <td style="width:2%" />
-                <td style="width:46%">
-                    <div class="text-center mb-3">
-                        @item.Description
-                    </div>                    
-                </td>                
-                <td style="width:2%" />
-                <td style="width:25%" class="bg-white" />
-            </tr>  
-            <tr class="bg-white">
-                <td style="width:25%"/>
-                <td style="width:2%" />
-                <td style="width:46%">
-                    <div class="d-flex justify-content-end">
-                        <form asp-action="Unpublish" method="post" asp-route-vehicleFileID="@item.VehicleFileID">
-                            <button class="text-decoration-underline text-warning bg-white border-0">Retirer l'annonce</button>
-                        </form>                      
-                    </div>
-                </td>
-                <td style="width:2%" />
-                <td style="width:25%"/>
-            </tr>
-            <tr class="bg-white">
-                <td style="width:25%"/>
-                <td colspan="3" style="height:70px"></td>
-                <td style="width:25%"/>
-            </tr>
-            
-        }
-    </tbody>
-</table>
+@section Styles{    
+    <link rel="stylesheet" href="~/css/pages/listing-commun.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/listing-index.css" asp-append-version="true" />    
+}

@@ -39,6 +39,14 @@ namespace ExpressVoitures.Models.Entities
         /// </summary>
         [JsonIgnore]
         public VehicleFile VehicleFile { get; set; } = null!;
-        
+
+        public override string ToString()
+        {
+            if (VehicleFile is not null)
+                return VehicleFile.ToString();
+            else
+                return $"identifiant {VehicleFileID}";
+        }
+
     }
 }

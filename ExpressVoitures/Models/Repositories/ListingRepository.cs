@@ -36,5 +36,14 @@ namespace ExpressVoitures.Models.Repositories
             await _dbContext.SaveChangesAsync();
         }
 
+        public override async Task<Listing?> GetByIDAsync(int ID)
+        {
+            return await _dbContext.Listings.Include(l => l.VehicleFile)
+                                                        .ThenInclude(vf => vf.Vehicle)
+                                                        .ThenInclude(v => v.Trim).ThenInclude(t => t.Model).ThenInclude(m => m.Brand)
+                                                        .SingleOrDefaultAsync(l => l.VehicleFileID == ID);                                           
+            
+        }
+
     }
 }

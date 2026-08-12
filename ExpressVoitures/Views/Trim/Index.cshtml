@@ -4,7 +4,11 @@
     ViewData["Title"] = $"Liste des finitions";
 }
 
-<h1><strong class="text-primary">@ViewBag.BrandName @Model.ParentName</strong> - @ViewData["Title"]</h1>
+<h1><strong>@ViewBag.BrandName @Model.ParentName</strong> - @ViewData["Title"]</h1>
+<div class="btn-container">
+    <a asp-action="Create" asp-route-modelId="@Model.ParentID" class="btn btn-primary a-create-class">+ Ajouter une finition</a>
+</div>
+
 
 @if (TempData["Success"] != null)
 {
@@ -18,10 +22,10 @@
         @TempData["Error"]
     </div>
 }
+<div>
+    <a asp-action="Index" asp-controller="Model" asp-route-brandID="@ViewBag.BrandId" class="a-back-class">Retour</a>
+</div>
 
-<p>
-    <a asp-action="Create" asp-route-modelId="@Model.ParentID">Nouvelle finition</a>
-</p>
 <table class="table">
     <thead>
         <tr>
@@ -42,13 +46,10 @@
                 </td>
                 <td>
                     <a asp-action="Edit" asp-route-trimID="@item.Id">Modifier</a> <br />
-                    <a asp-action="Delete" asp-route-trimID="@item.Id">Supprimer</a>
+                    <a asp-action="Delete" asp-route-trimID="@item.Id" class="a-delete-class">Supprimer</a>
                 </td>
             </tr>
         }
 
     </tbody>
 </table>
-<div class="mt-5">
-    <a asp-action="Index" asp-controller="Model" asp-route-brandID="@ViewBag.BrandId">Retour</a>
-</div>

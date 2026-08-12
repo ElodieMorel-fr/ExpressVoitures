@@ -1,0 +1,61 @@
+﻿/*Gestion des titres*/
+h1 {
+    font-family: var(--main-font-family-title);
+    font-style: italic;
+    font-size: 2.75rem;
+    display: flex;
+    justify-content: center;
+    color: var(--main-color-light-main);
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+}
+
+h2 {
+    font-family: var(--main-font-family-title);
+    font-size: 1rem;
+    font-weight: 400;
+    display: flex;
+    justify-content: center;
+    color: var(--main-color-font);
+    margin-bottom: 1rem;
+}
+
+/*Gestion des informations importantes*/
+strong {
+    color: var(--main-color-action);
+    font-weight: 700;
+    padding-right: 1rem;
+}
+
+.only-alert-color {
+    color: var(--main-color-danger);
+}
+
+
+/*Gestion des liens*/
+a {
+    font-size: 1rem;
+    color: #929292;
+}
+
+.a-back-class {
+    font-size: 0.875rem;
+    color: var(--main-color-light-main);    
+}
+
+.a-delete-class {
+    font-size: 1rem;
+    color: var(--main-color-danger);
+}
+
+.a-action-class {
+    font-size: 1rem;
+    color: var(--main-color-light-main);    
+    margin-right:1rem;
+}
+
+@media (max-width: 640px) {
+    .a-action-class {     
+        margin-right: 0.5rem;
+    }
+}

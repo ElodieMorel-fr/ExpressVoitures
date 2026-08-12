@@ -61,7 +61,15 @@ namespace ExpressVoitures.Models.Entities
         /// <summary>
         /// Annonce associée au dossier.
         /// </summary>
-        public Listing Listing { get; set; } = null!;
+        public Listing? Listing { get; set; } = null!;
+
+        public override string ToString()
+        {
+            if (Vehicle is not null)
+                return $"{Vehicle.Year} {Vehicle.ToString()}";
+            else
+                return VINCode;
+        }
 
     }
 }

@@ -22,7 +22,7 @@ namespace ExpressVoitures.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("ExpressVoitures.Models.Brand", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Brand", b =>
                 {
                     b.Property<int>("BrandID")
                         .ValueGeneratedOnAdd()
@@ -40,7 +40,7 @@ namespace ExpressVoitures.Data.Migrations
                     b.ToTable("Brands");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Listing", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Listing", b =>
                 {
                     b.Property<int>("VehicleFileID")
                         .HasColumnType("int");
@@ -62,7 +62,7 @@ namespace ExpressVoitures.Data.Migrations
                     b.ToTable("Listings");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Model", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Model", b =>
                 {
                     b.Property<int>("ModelID")
                         .ValueGeneratedOnAdd()
@@ -85,7 +85,7 @@ namespace ExpressVoitures.Data.Migrations
                     b.ToTable("Models");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Trim", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Trim", b =>
                 {
                     b.Property<int>("TrimID")
                         .ValueGeneratedOnAdd()
@@ -108,7 +108,7 @@ namespace ExpressVoitures.Data.Migrations
                     b.ToTable("Trims");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Vehicle", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Vehicle", b =>
                 {
                     b.Property<string>("VINCode")
                         .HasMaxLength(17)
@@ -127,7 +127,7 @@ namespace ExpressVoitures.Data.Migrations
                     b.ToTable("Vehicles");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.VehicleFile", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.VehicleFile", b =>
                 {
                     b.Property<int>("VehicleFileID")
                         .ValueGeneratedOnAdd()
@@ -369,20 +369,20 @@ namespace ExpressVoitures.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Listing", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Listing", b =>
                 {
-                    b.HasOne("ExpressVoitures.Models.VehicleFile", "VehicleFile")
+                    b.HasOne("ExpressVoitures.Models.Entities.VehicleFile", "VehicleFile")
                         .WithOne("Listing")
-                        .HasForeignKey("ExpressVoitures.Models.Listing", "VehicleFileID")
+                        .HasForeignKey("ExpressVoitures.Models.Entities.Listing", "VehicleFileID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("VehicleFile");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Model", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Model", b =>
                 {
-                    b.HasOne("ExpressVoitures.Models.Brand", "Brand")
+                    b.HasOne("ExpressVoitures.Models.Entities.Brand", "Brand")
                         .WithMany("Models")
                         .HasForeignKey("BrandID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -391,9 +391,9 @@ namespace ExpressVoitures.Data.Migrations
                     b.Navigation("Brand");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Trim", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Trim", b =>
                 {
-                    b.HasOne("ExpressVoitures.Models.Model", "Model")
+                    b.HasOne("ExpressVoitures.Models.Entities.Model", "Model")
                         .WithMany("Trims")
                         .HasForeignKey("ModelID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -402,9 +402,9 @@ namespace ExpressVoitures.Data.Migrations
                     b.Navigation("Model");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Vehicle", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Vehicle", b =>
                 {
-                    b.HasOne("ExpressVoitures.Models.Trim", "Trim")
+                    b.HasOne("ExpressVoitures.Models.Entities.Trim", "Trim")
                         .WithMany("Vehicles")
                         .HasForeignKey("TrimID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -413,11 +413,11 @@ namespace ExpressVoitures.Data.Migrations
                     b.Navigation("Trim");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.VehicleFile", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.VehicleFile", b =>
                 {
-                    b.HasOne("ExpressVoitures.Models.Vehicle", "Vehicle")
+                    b.HasOne("ExpressVoitures.Models.Entities.Vehicle", "Vehicle")
                         .WithOne("VehicleFile")
-                        .HasForeignKey("ExpressVoitures.Models.VehicleFile", "VINCode")
+                        .HasForeignKey("ExpressVoitures.Models.Entities.VehicleFile", "VINCode")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -475,31 +475,30 @@ namespace ExpressVoitures.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Brand", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Brand", b =>
                 {
                     b.Navigation("Models");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Model", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Model", b =>
                 {
                     b.Navigation("Trims");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Trim", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Trim", b =>
                 {
                     b.Navigation("Vehicles");
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.Vehicle", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.Vehicle", b =>
                 {
                     b.Navigation("VehicleFile")
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ExpressVoitures.Models.VehicleFile", b =>
+            modelBuilder.Entity("ExpressVoitures.Models.Entities.VehicleFile", b =>
                 {
-                    b.Navigation("Listing")
-                        .IsRequired();
+                    b.Navigation("Listing");
                 });
 #pragma warning restore 612, 618
         }

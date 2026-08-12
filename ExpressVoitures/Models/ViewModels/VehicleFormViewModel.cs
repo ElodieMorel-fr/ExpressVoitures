@@ -42,19 +42,19 @@ namespace ExpressVoitures.Models.ViewModels
 
         [Required(ErrorMessage = "Code VIN obligatoire")]
         [StringLength(17, MinimumLength = 17, ErrorMessage = "Le code VIN doit contenir 17 caractères")]
-        [Display(Name = "Code VIN")]
+        [Display(Name = "Code VIN*")]
         public string VINCode { get; set; }
 
         [Required(ErrorMessage = "Année obligatoire")]
         [Range(1900,2100, ErrorMessage ="Année incorrecte'")]
         [VehicleYearValidationAttribute]
-        [Display(Name = "Année")]        
+        [Display(Name = "Année*")]        
         public int? Year { get; set; }
 
         #region Gestion de la finition
         [Required(ErrorMessage = "Finition obligatoire")]
         [Range(1, int.MaxValue, ErrorMessage = "Finition obligatoire")]
-        [Display(Name = "Finition")]
+        [Display(Name = "Finition*")]
         public int? SelectedTrimID { get; set; }
 
         public List<SelectListItem> Trims { get; set; }
@@ -62,13 +62,13 @@ namespace ExpressVoitures.Models.ViewModels
         #endregion
 
         [Required(ErrorMessage = "Date d'achat obligatoire")]
-        [Display(Name = "Date d'achat")]
+        [Display(Name = "Date d'achat*")]
         public DateOnly? PurchaseDate { get; set; }
 
         [Required(ErrorMessage = "Prix d'achat obligatoire")]                
         [DecimalByCultureAttribute(ErrorMessage = "Prix d'achat incorrecte")]
         [NotNegativeValidationAttribute(ErrorMessage = "Le prix d'achat ne peut pas être négatif")]
-        [Display(Name = "Prix d'achat")]
+        [Display(Name = "Prix d'achat*")]
         public string? PurchasePrice { get; set; }
 
         [Display(Name = "Réparations")]
@@ -89,7 +89,7 @@ namespace ExpressVoitures.Models.ViewModels
 
         #region Gestion de la Marque
 
-        [Display(Name = "Marque")]
+        [Display(Name = "Marque*")]
         public int? SelectedBrandID { get; set; }
 
 
@@ -98,7 +98,7 @@ namespace ExpressVoitures.Models.ViewModels
         #endregion
 
         #region Gestion du modèle
-        [Display(Name = "Modèle")]
+        [Display(Name = "Modèle*")]
         public int? SelectedModelID { get; set; }
         public List<SelectListItem> Models { get; set; }
 

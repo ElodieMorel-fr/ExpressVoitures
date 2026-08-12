@@ -50,7 +50,7 @@ namespace ExpressVoitures.Controllers
                 try
                 {
                     await _vehicleService.CreateAsync(newVehicle);
-                    TempData["Success"] = "La voiture a été créée avec succès";
+                    TempData["Success"] = $"Votre voiture '{newVehicle.ToString()}' a bien été créée";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (Exception ex)
@@ -72,7 +72,7 @@ namespace ExpressVoitures.Controllers
         {
             if (string.IsNullOrWhiteSpace(vinCode))
             {
-                TempData["Error"] = "Modification impossible : l'identifiant (code VIN) n'a pas été fourni!";
+                TempData["Error"] = "Modification impossible : le code VIN n'a pas été fourni!";
                 return RedirectToAction(nameof(Index));
             }                
            
@@ -100,7 +100,7 @@ namespace ExpressVoitures.Controllers
                 {
                     Vehicle vehicleWithUpdate = MapToVehicleEntity(vehiculeToUpdate);
                     updatedVehicle = await _vehicleService.UpdateAsync(vehicleWithUpdate);
-                    TempData["Success"] = "La voiture a été modifiée avec succès";
+                    TempData["Success"] = $"Votre voiture '{updatedVehicle.ToString()}' a bien été modifiée";
                     return RedirectToAction(nameof(Index));                    
                 }
                 catch (Exception ex)
@@ -122,7 +122,7 @@ namespace ExpressVoitures.Controllers
         {
             if (string.IsNullOrWhiteSpace(vinCode))
             {
-                TempData["Error"] = "Suppression impossible : l'identifiant (code VIN) n'a pas été fourni!";
+                TempData["Error"] = "Suppression impossible : le code VIN n'a pas été fourni!";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -137,13 +137,13 @@ namespace ExpressVoitures.Controllers
             return View("Delete", new VehicleViewModel(vehicle, salePrice));
         }
 
-        [HttpPost]
+        [HttpPost]        
         public async Task<IActionResult> DeleteConfirmed(string vinCode)
         {
             bool? isDeletedVehicle = null;
             if (string.IsNullOrWhiteSpace(vinCode))
             {
-                TempData["Error"] = "Suppression impossible : l'identifiant (code VIN) n'a pas été fourni!";
+                TempData["Error"] = "Suppression impossible : le code VIN n'a pas été fourni!";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -153,17 +153,46 @@ namespace ExpressVoitures.Controllers
                 TempData["Error"] = $"La voiture n'a pas été trouvée en base (code VIN : {vinCode})";
                 return RedirectToAction(nameof(Index));
             }
-                        
-            isDeletedVehicle = await _vehicleService.DeleteAsync(vehiculeToRemove);
+
+            try
+            {
+                isDeletedVehicle = await _vehicleService.DeleteAsync(vehiculeToRemove);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
+            
             if(isDeletedVehicle is true)
-                TempData["Success"] = $"La voiture {vinCode} a été supprimée avec succès";
-            else
-                TempData["Error"] = "La voiture n'a pas pu être supprimée!";
+                TempData["Success"] = $"Votre voiture '{vehiculeToRemove.ToString()}' a bien été supprimée";
+            else if (isDeletedVehicle is false)
+                TempData["Error"] = $"Votre voiture '{vehiculeToRemove.ToString()}' n'a pas pu être supprimée!";
 
             return RedirectToAction(nameof(Index));
             
             
 
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(string vinCode)
+        {
+            if (string.IsNullOrWhiteSpace(vinCode))
+            {
+                TempData["Error"] = "Visualisation des détails impossible : le code VIN n'a pas été fourni!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            Vehicle? vehicle = await _vehicleService.GetByVINCodeAsync(vinCode);
+            if (vehicle is null)
+            {
+                TempData["Error"] = $"La voiture n'a pas été trouvée en base (code VIN : {vinCode})";
+                return RedirectToAction(nameof(Index));
+            }
+
+            decimal? salePrice = _pricingService.GetSalePrice(vehicle.VehicleFile?.PurchasePrice, vehicle.VehicleFile?.RepairCost);
+            return View( new VehicleViewModel(vehicle, salePrice));
         }
 
         #region AJAX

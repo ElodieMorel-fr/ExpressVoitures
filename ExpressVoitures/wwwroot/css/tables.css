@@ -1,0 +1,25 @@
+﻿.table {
+    margin-top: 3rem;
+    border-color: var(--main-box-shadow-color-1);
+    border-radius: 6px;
+    box-shadow: var(--main-box-shadow-color-1) 0px 20px 30px -10px;    
+}
+
+th {
+    font-family: var(--main-font-family-title);
+    font-weight: 700;
+    color: var(--main-color-light-main);
+}
+
+@media (max-width: 640px) {
+    .hide-max-tablet {
+        display: none;
+    }
+    
+}
+
+@media (max-width: 768px) {
+    .hide-max-mobile {
+        display: none;
+    }
+}

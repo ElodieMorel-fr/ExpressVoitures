@@ -5,6 +5,9 @@
 }
 
 <h1>@ViewData["Title"]</h1>
+<div class="btn-container">
+    <a asp-action="Create" class="btn btn-primary a-create-class">+ Ajouter une marque</a>
+</div>
 
 @if (TempData["Success"] != null)
 {
@@ -19,9 +22,6 @@
     </div>
 }
 
-<p>
-    <a asp-action="Create">Nouvelle marque</a>
-</p>
 <table class="table">
     <thead>
         <tr>
@@ -40,8 +40,8 @@
                     <a asp-action="Index" asp-controller="Model" asp-route-brandID="@item.Id">Paramétrer les modèles</a>
             </td>
             <td>
-                    <a asp-action="Edit" asp-route-brandID="@item.Id">Modifier</a> <br />
-                    <a asp-action="Delete" asp-route-brandID="@item.Id">Supprimer</a>
+                    <a asp-action="Edit" asp-route-brandID="@item.Id">Modifier</a> <br>
+                    <a asp-action="Delete" asp-route-brandID="@item.Id" class="a-delete-class">Supprimer</a>
             </td>
         </tr>
 }

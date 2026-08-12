@@ -4,6 +4,7 @@ using ExpressVoitures.Models.ViewModels;
 using ExpressVoitures.Models.ViewModels.Enums;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.Web;
 
 namespace ExpressVoitures.Controllers
 {
@@ -11,16 +12,16 @@ namespace ExpressVoitures.Controllers
     {
         private readonly IVehicleService _vehicleService;
         private readonly IPricingService _pricingService;
-        private readonly IListingService _listingService;        
+        private readonly IListingService _listingService;
 
         public ListingController(IVehicleService vehicleService, IPricingService pricingService, IListingService listingService)
         {
             _vehicleService = vehicleService;
             _pricingService = pricingService;
-            _listingService = listingService;            
-            
+            _listingService = listingService;
+
         }
-       
+
 
         [HttpGet]
         public async Task<IActionResult> Create(string vinCode)
@@ -34,99 +35,81 @@ namespace ExpressVoitures.Controllers
             }
 
             ListingViewModel viewModel = MapToListingViewModel(vehicle);
-
+            viewModel.ReturnController = "Vehicle";
+            
             return View("CreateEdit",viewModel);
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(ListingViewModel viewModel)
         {
-            if (ModelState.IsValid)
+            //Validation côté serveur
+            (bool isValid, string errorKey, string erroMessage) = ServerValidation(viewModel);
+            if (!isValid)
             {
-                //Validation côté serveur
-                (bool isValid, string errorKey, string erroMessage) = ServerValidation(viewModel);
-                if (!isValid)
-                {
-                    ModelState.AddModelError(errorKey, erroMessage);
-                    return View("CreateEdit", viewModel);
-                }
+                ModelState.AddModelError(errorKey, erroMessage);
+                return View("CreateEdit", viewModel);
+            }
 
+            if (ModelState.IsValid)
+            {                
                 try
-                {
-                    //Upload de la photo si besoin
-                    if (viewModel.PhotoFile is not null)
-                        viewModel.PhotoUrl = await _listingService.UploadPhotoAsync(viewModel.PhotoFile);
-
-                    await _listingService.CreateAsync(MapToListing(viewModel));
-                    TempData["Success"] = "L'annonce a été créée avec succès";
+                {  
+                    await _listingService.CreateAsync(MapToListing(viewModel), viewModel.PhotoFile);
+                    TempData["Success"] = $"Merci! Votre voiture '{viewModel.ToString()}' a bien été publiée";
                 }
                 catch (Exception ex)
                 {
-                    TempData["Error"] = $"L'annonce n'a pu être créée : {ex.Message}";
+                    TempData["Error"] = $"Votre voiture '{viewModel.ToString()}' n'a pu être publiée : {ex.Message}";
                 }
-                
-                return RedirectToAction("Index", "Vehicle");
+
+                return RedirectToAction("Index", viewModel.ReturnController);
             }
             return View("CreateEdit",viewModel);
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit(string vinCode)
+        public async Task<IActionResult> Edit(int vehicleFileID, string returnController)
         {
-
-            (Vehicle? vehicle, string error) = await GetVehicleAsync(vinCode);
-            if (vehicle is null)
+            (Listing? listing, string error) = await GetListingAsync(vehicleFileID);            
+            if (listing is null)
             {
                 TempData["Error"] = $"Modification de l'annonce impossible : {error}";
-                return RedirectToAction("Index", "Vehicle");
+                return RedirectToAction("Index", returnController);
             }
-
-            ListingViewModel viewModel = MapToListingViewModel(vehicle);
+            ListingViewModel viewModel = MapToListingViewModel(listing);
             viewModel.FormAction = FormAction.Edit;
-
+            viewModel.ReturnController = returnController;            
             return View("CreateEdit", viewModel);
         }
 
         [HttpPost]
         public async Task<IActionResult> Edit(ListingViewModel viewModel)
         {
+            //Validation côté serveur
+            (bool isValid, string errorKey, string erroMessage) =  ServerValidation(viewModel);
+            if(!isValid)
+            {
+                ModelState.AddModelError(errorKey, erroMessage);
+                return View("CreateEdit", viewModel);
+            }
+
             if (ModelState.IsValid)
             {                
-                //Validation côté serveur
-                (bool isValid, string errorKey, string erroMessage) =  ServerValidation(viewModel);
-                if(!isValid)
-                {
-                    ModelState.AddModelError(errorKey, erroMessage);                    
-                    viewModel.FormAction = FormAction.Edit;
-                    return View("CreateEdit", viewModel);
-                }
-                
                 try
                 {
-                    //Upload de la photo si besoin
-                    if (viewModel.PhotoFile is not null)
-                    {
-                        viewModel.PhotoUrl = await _listingService.UploadPhotoAsync(viewModel.PhotoFile);
-
-                        //Suppression de l'ancienne photo si besoin
-                        var deleteResult = await _listingService.DeletePhotoByKeyAsync(viewModel.VehicleFileID ?? 0);
-                        if (deleteResult.isDelete is not null && !deleteResult.isDelete.Value)
-                            TempData["Error"] = $"Echec de suppression de l'ancienne photo : {deleteResult.errorMessage}";
-                    }                        
-
-                    await _listingService.UpdateAsync(MapToListing(viewModel));
-                    TempData["Success"] = "L'annonce a été modifiée avec succès";
+                    await _listingService.UpdateAsync(MapToListing(viewModel), viewModel.PhotoFile);
+                    TempData["Success"] = $"Votre annonce '{viewModel.ToString()}' a bien été modifiée";
                 }
                 catch (Exception ex)
                 {
-                    TempData["Error"] = $"L'annonce n'a pu être modifiée : {ex.Message}";
+                    TempData["Error"] = $"Votre annonce '{viewModel.ToString()}' n'a pas pu être modifiée : {ex.Message}";
                 }
 
-                return RedirectToAction("Index", "Vehicle");
+                return RedirectToAction("Index", viewModel.ReturnController);
             }
             return View("CreateEdit", viewModel);
         }
-
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -136,15 +119,15 @@ namespace ExpressVoitures.Controllers
             foreach (var listing in listings)
             {
                 viewModels.Add(MapToListingViewModel(listing));
-            }            
+            }
 
             return View(viewModels);
-            
+
         }
 
         [HttpPost]
         public async Task<IActionResult> Unpublish(int vehicleFileID)
-        {            
+        {
             try
             {
                 await _listingService.MarkUnavailableAsync(vehicleFileID);
@@ -152,13 +135,87 @@ namespace ExpressVoitures.Controllers
             catch (Exception ex)
             {
 
-                TempData["Error"] = $"Impossible de retirer l'annonce : {ex.Message}";                
+                TempData["Error"] = $"Impossible de retirer l'annonce : {ex.Message}";
             }
 
             return RedirectToAction("index");
 
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Details(int vehicleFileID)
+        {
+            (Listing? listing, string error) = await GetListingAsync(vehicleFileID);
+            if (listing is null)
+            {
+                TempData["Error"] = $"Détails de l'annonce impossible : {error}";
+                return RedirectToAction("Index", "Listing");
+            }
+
+            ListingViewModel viewModel = MapToListingViewModel(listing);            
+            return View("Details", viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DetailByVINCode(string vinCode)
+        {
+
+            (Vehicle? vehicle, string error) = await GetVehicleAsync(vinCode);
+            if (vehicle is null)
+            {
+                TempData["Error"] = $"Détails de l'annonce impossible : {error}";
+                return RedirectToAction("Index", "Vehicle");
+            }
+
+            ListingViewModel viewModel = MapToListingViewModel(vehicle);            
+            viewModel.ReturnController = "Vehicle";
+            return View("Details", viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int vehicleFileID, string returnController)
+        {
+            (Listing? listing, string error) = await GetListingAsync(vehicleFileID);
+            if (listing is null)
+            {
+                TempData["Error"] = $"Suppression de l'annonce impossible : {error}";
+                return RedirectToAction("Index", returnController);
+            }
+
+            ListingViewModel viewModel = MapToListingViewModel(listing);
+            viewModel.ReturnController = returnController;
+            return View("Delete", viewModel);            
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(ListingViewModel viewModel)
+        {
+            bool? isDeleted = null;
+            (Listing? listing, string error) = await GetListingAsync(viewModel.VehicleFileID??0);
+            if (listing is null)
+            {
+                TempData["Error"] = $"Suppression de l'annonce '{viewModel.ToString()}' impossible : {error}";
+                return RedirectToAction("Index", viewModel.ReturnController);
+            }
+                        
+            try
+            {
+                isDeleted = await _listingService.DeleteAsync(listing);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+                return RedirectToAction("Index", viewModel.ReturnController);
+            }
+
+            if (isDeleted is true)
+                TempData["Success"] = $"Votre annonce '{listing.ToString()}' a bien été supprimée";
+            else
+                TempData["Error"] = $"Votre annonce '{listing.ToString()}' n'a pas pu être supprimée!";
+
+            return RedirectToAction("Index", viewModel.ReturnController);
+
+        }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
@@ -178,16 +235,17 @@ namespace ExpressVoitures.Controllers
                 ModelName = vehicle.Trim?.Model?.ModelName ?? string.Empty,
                 BrandName = vehicle.Trim?.Model?.Brand?.BrandName ?? string.Empty,
                 SalePrice = salePrice?.ToString("C") ?? string.Empty,
-                PhotoUrl = vehicle.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
+                PhotoUrl = vehicle.VehicleFile?.Listing?.PhotoUrl ?? null,
                 Description = vehicle.VehicleFile?.Listing?.Description ?? string.Empty,
-                IsAvailable = vehicle.VehicleFile?.Listing?.IsAvailable ?? true
+                IsAvailable = vehicle.VehicleFile?.Listing?.IsAvailable ?? true,
+                Year = vehicle.Year.ToString()
             };
-            
+
             return viewModel;
         }
 
         private ListingViewModel MapToListingViewModel(Listing listing)
-        {            
+        {
             decimal? salePrice = _pricingService.GetSalePrice(listing.VehicleFile?.PurchasePrice, listing.VehicleFile?.RepairCost);
             Vehicle? vehicle = listing.VehicleFile?.Vehicle;
             var viewModel = new ListingViewModel()
@@ -197,9 +255,10 @@ namespace ExpressVoitures.Controllers
                 ModelName = vehicle?.Trim?.Model?.ModelName ?? string.Empty,
                 BrandName = vehicle?.Trim?.Model?.Brand?.BrandName ?? string.Empty,
                 SalePrice = salePrice?.ToString("C") ?? string.Empty,
-                PhotoUrl = listing.VehicleFile?.Listing?.PhotoUrl ?? string.Empty,
+                PhotoUrl = listing.VehicleFile?.Listing?.PhotoUrl ?? null,
                 Description = listing.VehicleFile?.Listing?.Description ?? string.Empty,
-                IsAvailable = listing.IsAvailable
+                IsAvailable = listing.IsAvailable,
+                Year = vehicle?.Year.ToString() ?? string.Empty
             };
 
             return viewModel;
@@ -238,7 +297,29 @@ namespace ExpressVoitures.Controllers
             return (vehicle, error);
 
         }
-        
+
+        private async Task<(Listing? listing, string error)> GetListingAsync(int vehicleFileID)
+        {
+            Listing? listing = null;
+            string error = string.Empty;
+
+            if (vehicleFileID == 0)
+            {
+                error = "l'identifiant n'a pas été fourni!";
+
+            }
+            else
+            {
+                listing = await _listingService.GetByVehicleIDAsync(vehicleFileID);
+                if (listing is null)
+                {
+                    error = $"l'annonce n'a pas été trouvée en base (identifiant : {vehicleFileID})";
+                }
+            }
+            return (listing, error);
+
+        }
+
         private (bool isValid, string errorKey, string erroMessage) ServerValidation(ListingViewModel viewModel)
         {
             string message = string.Empty;
@@ -250,7 +331,14 @@ namespace ExpressVoitures.Controllers
                 valid = false;
                 message = "Identifiant du dossier non transmis au contrôleur!";
             }
-                
+
+            else if(viewModel.PhotoFile is null && viewModel.PhotoUrl is null)
+            {
+                valid = false;
+                key = "PhotoFile";
+                message = "L'image est obligatoire";
+            }
+
             else if (viewModel.PhotoFile is not null && !viewModel.PhotoFile.ContentType.StartsWith("image"))
             {
                 valid = false;
