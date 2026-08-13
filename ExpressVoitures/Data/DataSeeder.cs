@@ -1,10 +1,11 @@
 ﻿using ExpressVoitures.Models.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace ExpressVoitures.Data
 {
     public static class DataSeeder
     {
-        public static async Task SeedAsync(ApplicationDbContext dbcontext)
+        public static async Task SeedAsync(ApplicationDbContext dbcontext, RoleManager<IdentityRole> roleManager, UserManager<IdentityUser> userManager)
         {
             if (!dbcontext.VehicleFiles.Any())
             {
@@ -28,6 +29,18 @@ namespace ExpressVoitures.Data
                 AddListingInDbcontext(dbcontext, "VF000000000000006", "/images/bfc9f2e5-afa0-41e0-826d-e2a5c0c48c6a.jpg", "Glissez‑vous derrière le volant de cette sportive au look affûté… sensations garanties. ");
                 
                 await dbcontext.SaveChangesAsync();
+            }
+
+            if(!dbcontext.Roles.Any())
+            {
+                var role = new IdentityRole() { Name = "Administrateur" };
+                await roleManager.CreateAsync(role);
+
+                var user = new IdentityUser() { UserName = "jacques@email.fr"};
+                IdentityResult result = await userManager.CreateAsync(user, "EV2026@Jacques");
+                if(result.Succeeded)
+                    await userManager.AddToRoleAsync(user, role.Name);                
+
             }
 
         }
