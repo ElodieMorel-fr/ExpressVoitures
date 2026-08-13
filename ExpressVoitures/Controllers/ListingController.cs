@@ -2,12 +2,14 @@
 using ExpressVoitures.Models.Services;
 using ExpressVoitures.Models.ViewModels;
 using ExpressVoitures.Models.ViewModels.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using System.Web;
 
 namespace ExpressVoitures.Controllers
 {
+    [Authorize(Roles = "Administrateur")]
     public class ListingController : Controller
     {
         private readonly IVehicleService _vehicleService;
@@ -111,6 +113,7 @@ namespace ExpressVoitures.Controllers
             return View("CreateEdit", viewModel);
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -142,6 +145,7 @@ namespace ExpressVoitures.Controllers
 
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> Details(int vehicleFileID)
         {

@@ -2,10 +2,12 @@
 using ExpressVoitures.Models.Services;
 using ExpressVoitures.Models.ViewModels;
 using ExpressVoitures.Models.ViewModels.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExpressVoitures.Controllers
 {
+    [Authorize(Roles = "Administrateur")]
     public class VehicleController : Controller
     {
         private readonly IVehicleService _vehicleService;
