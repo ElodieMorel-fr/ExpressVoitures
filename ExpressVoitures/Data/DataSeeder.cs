@@ -5,7 +5,7 @@ namespace ExpressVoitures.Data
 {
     public static class DataSeeder
     {
-        public static async Task SeedAsync(ApplicationDbContext dbcontext, RoleManager<IdentityRole> roleManager, UserManager<IdentityUser> userManager)
+        public static async Task SeedAsync(ApplicationDbContext dbcontext, RoleManager<IdentityRole> roleManager, UserManager<ApplicationUser> userManager)
         {
             if (!dbcontext.VehicleFiles.Any())
             {
@@ -36,7 +36,7 @@ namespace ExpressVoitures.Data
                 var role = new IdentityRole() { Name = "Administrateur" };
                 await roleManager.CreateAsync(role);
 
-                var user = new IdentityUser() { UserName = "jacques@email.fr"};
+                var user = new ApplicationUser() { UserName = "jacques@email.fr"};
                 IdentityResult result = await userManager.CreateAsync(user, "EV2026@Jacques");
                 if(result.Succeeded)
                     await userManager.AddToRoleAsync(user, role.Name);                
