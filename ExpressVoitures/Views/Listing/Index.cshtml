@@ -5,9 +5,12 @@
 }
 
 <h1>@ViewData["Title"] </h1>
-<div class="btn-container">
-    <a asp-action="Create" asp-controller="Vehicle" class="btn btn-primary a-create-class">+ Ajouter une voiture</a>
-</div>
+@if (User.IsInRole("Administrateur"))
+{
+    <div class="btn-container">
+        <a asp-action="Create" asp-controller="Vehicle" class="btn btn-primary a-create-class">+ Ajouter une voiture</a>
+    </div>
+}
 
 @if (TempData["Success"] != null)
 {
@@ -39,10 +42,13 @@
             </div>                               
             <div class="listing-description-container">
                 <p class="listing-description"> @item.Description</p>
-            </div>            
-            <form asp-action="Unpublish" method="post" asp-route-vehicleFileID="@item.VehicleFileID" class="unpublish-container">
-                <input type="submit" value="x" class="btn btn-secondary btn-depublish" title="Retirer la voiture" />
-            </form>
+            </div>   
+            @if (User.IsInRole("Administrateur"))
+            {
+                <form asp-action="Unpublish" method="post" asp-route-vehicleFileID="@item.VehicleFileID" class="unpublish-container">
+                    <input type="submit" value="x" class="btn btn-secondary btn-depublish" title="Retirer la voiture" />
+                </form>
+            }
         </div>
     }
 </div>

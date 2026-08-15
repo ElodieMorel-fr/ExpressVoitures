@@ -32,12 +32,14 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark @(currentController == "Listing" ? "active" : "")" asp-area="" asp-controller="Listing" asp-action="Index">Accueil</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark @(currentController == "Vehicle" ? "active" : "")" asp-area="" asp-controller="Vehicle" asp-action="Index">Inventaire</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark @(settingControllers.Contains(currentController) ? "active" : "")" asp-area="" asp-controller="Brand" asp-action="Index">Paramétrage</a>
-                        </li>                        
+                        @if(User.IsInRole("Administrateur")){
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @(currentController == "Vehicle" ? "active" : "")" asp-area="" asp-controller="Vehicle" asp-action="Index">Inventaire</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @(settingControllers.Contains(currentController) ? "active" : "")" asp-area="" asp-controller="Brand" asp-action="Index">Paramétrage</a>
+                            </li>      
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
