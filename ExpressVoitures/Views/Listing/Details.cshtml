@@ -1,6 +1,13 @@
 @model ExpressVoitures.Models.ViewModels.ListingViewModel
+@{
+    string backLabel = "Retour à l'inventaire";
+    if (Model.ReturnController == "Listing")
+        backLabel = "Retour à l'accueil";
+
+}
+
 <div>
-    <a asp-action="Index" asp-controller="@Model.ReturnController" class="a-back-class"> Retour</a>
+    <a asp-action="Index" asp-controller="@Model.ReturnController" class="a-back-class">@backLabel</a>
 </div>
 
 <div class="listing-item-container">
