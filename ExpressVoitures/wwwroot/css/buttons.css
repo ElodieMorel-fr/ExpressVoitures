@@ -39,19 +39,6 @@
     border-color: var(--main-color-danger-light);   
 }
 
-.btn-outline-danger {
-    color: var(--main-color-danger);
-    background-color: var(--main-color-background-light);
-    border-color: var(--main-color-danger);
-}
-
-.btn-outline-danger:hover, .btn-outline-danger:focus {
-    color: var(--main-color-danger);
-    background-color: var(--main-color-danger-light);
-    border-color: var(--main-color-danger);
-}
-
-
 /*Gestion des boutons de création*/
 .btn-container {
     display: flex;

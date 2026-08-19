@@ -8,12 +8,17 @@
 <div>
     <a asp-action="Index" class="a-back-class">Retour à l'inventaire</a>
 </div>
+<div class ="admin-container">
+    <div>Cette voiture fait partie de l'inventaire, vous pouvez la : </div>
+    <a asp-action="Edit" asp-route-vinCode="@Model.VINCode" class="a-action-class">Modifier</a>
+    <a asp-action="Delete" asp-route-vinCode="@Model.VINCode" class="a-delete-class">Supprimer</a>    
+</div>
 <div class="table">
     @await Html.PartialAsync("_DetailsPartial", Model)
-    <div>
-        <a asp-action="Edit" asp-route-vinCode="@Model.VINCode" class="btn btn-primary">Modifier</a>
-        <a asp-action="Delete" asp-route-vinCode="@Model.VINCode" class="btn btn-outline-danger">Supprimer</a>
-    </div>
-   
 </div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/vehicle-details.css" asp-append-version="true" />
+}
+
 
