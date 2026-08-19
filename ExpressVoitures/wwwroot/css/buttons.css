@@ -9,7 +9,7 @@
     border-color: var(--main-color-action);
 }
 
-.btn-primary:hover {
+.btn-primary:hover, .btn-primary:focus {
     color: var(--main-color-font-hover);
     background-color: var(--main-color-action-hover);
     border-color: var(--main-color-action-hover);
@@ -21,7 +21,7 @@
     border-color: var( --main-color-action);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover, .btn-secondary:focus {
     color: var(--main-color-background-light);
     background-color: var(--main-color-action-hover);
     border-color: var(--main-color-action);
@@ -33,10 +33,10 @@
     border-color: var(--main-color-danger);
 }
 
-.btn-danger:hover {
+.btn-danger:hover, .btn-danger:focus {
     color: var(--main-color-danger-light);
     background-color: var(--main-color-danger);
-    border-color: var(--main-color-danger-light);
+    border-color: var(--main-color-danger-light);   
 }
 
 .btn-outline-danger {
@@ -45,7 +45,7 @@
     border-color: var(--main-color-danger);
 }
 
-.btn-outline-danger:hover {
+.btn-outline-danger:hover, .btn-outline-danger:focus {
     color: var(--main-color-danger);
     background-color: var(--main-color-danger-light);
     border-color: var(--main-color-danger);

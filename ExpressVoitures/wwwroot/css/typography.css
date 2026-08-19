@@ -38,6 +38,12 @@ a {
     color: #929292;
 }
 
+a:focus {
+    outline: none;
+    box-shadow: var(--focus-shadow);
+    border-radius:2px;    
+}
+
 .a-back-class {
     font-size: 0.875rem;
     color: var(--main-color-light-main);    

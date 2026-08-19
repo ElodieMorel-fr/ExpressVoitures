@@ -14,6 +14,7 @@
     --main-box-shadow-color-2: rgba(121, 97, 89,0.06);
     --main-color-danger: #D70000;
     --main-color-danger-light: #ffcccc;
+    --focus-shadow: 0 0 0 0.1rem var(--main-color-background), 0 0 0 0.25rem #258cfb;
 }
 
 
@@ -40,7 +41,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem var(--main-color-background), 0 0 0 0.25rem #258cfb;
+    box-shadow: var(--focus-shadow);
 }
 
 html {

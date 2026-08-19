@@ -14,20 +14,31 @@ img[src=""], img:not([src]) {
 }
 
 input[type="file"] {
-    display: none;
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
 }
 
-.form-control:has(img) {   
-    height: auto;      
+.file-upload-container:focus-within {
+    box-shadow: var(--focus-shadow);
+}
+
+.form-control:has(img) {
+    height: auto;
     padding-inline:2rem;
 }
 
-.inline-class {
+.file-upload-container {
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
     width: auto;
+}
+
+.file-upload-container:focus-within {
+    box-shadow: var(--focus-shadow);
 }
 
 .light-color {

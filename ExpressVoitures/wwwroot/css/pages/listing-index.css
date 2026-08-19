@@ -44,6 +44,15 @@ img {
     box-shadow: none;
 }
 
+/*Focus et survol du champs image cliquable */
+a:focus:has(img) {
+    outline: none;
+}
+a:focus img, a img:hover {
+    box-shadow: var(--focus-shadow);
+}
+
+
 /* ===== RESPONSIVE ===== */
 
 /* Tablette + ordinateur portable : on réduit un peu l'image et le décalage du bouton */
