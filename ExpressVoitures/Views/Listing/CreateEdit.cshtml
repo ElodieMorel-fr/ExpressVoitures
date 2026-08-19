@@ -19,9 +19,6 @@
 
 <h1>@ViewData["Title"]</h1>
 <h2>Les champs * sont obligatoires</h2>
-<div>
-    <a asp-action="Index" asp-controller="@Model.ReturnController" class="a-back-class"> Retour</a>
-</div>
 
 <form asp-action="@formAction" method="post" enctype="multipart/form-data">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -54,7 +51,7 @@
         <div class="form-control">
             <img id="photoPreview" src="@Model.PhotoUrl" alt="Photo illustrant la voiture en vente" />
             <div class="file-upload-container">
-                <label asp-for="PhotoFile" class="btn btn-secondary">+</label>
+                <label asp-for="PhotoFile" class="btn btn-outline-light">+</label>
                 <label asp-for="PhotoFile" class="control-label light-color">Ajouter une image</label>
                 <input asp-for="PhotoFile" type="file" accept="image/*" class="form-control" id="PhotoFile" autofocus/>
             </div>                        
@@ -73,11 +70,12 @@
             <label asp-for="IsAvailable" class="control-label"></label>
         </div>
     }
-    <div class="form-group">            
+    <div class="form-group-btn">            
         <input hidden asp-for="VehicleFileID"/>
         <input hidden asp-for="PhotoUrl" />
         <input hidden asp-for="FormAction"/>
         <input hidden asp-for="ReturnController" />
+        <a asp-action="Index" asp-controller="@Model.ReturnController" class="btn btn-secondary">Annuler</a>
         <input type="submit" value="@buttonText" class="btn btn-primary" />
     </div>
 </form>

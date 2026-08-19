@@ -19,10 +19,6 @@
 <h1>@ViewData["Title"]</h1>
 <h2>Tous les champs sont obligatoires</h2>
 
-<div>
-    <a asp-action="Index" class="a-back-class">Retour</a>
-</div>
-
 <form asp-action="@formAction" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -32,8 +28,9 @@
         <span asp-validation-for="Name" class="text-danger"></span>
     </div>
            
-    <div class="form-group">
+    <div class="form-group-btn">
         <input hidden asp-for="Id"/>
+        <a asp-action="Index" class="btn btn-secondary">Annuler</a>        
         <input type="submit" value="@buttonText" class="btn btn-primary" />
     </div>
 </form>
