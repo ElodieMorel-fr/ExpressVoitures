@@ -31,18 +31,17 @@ namespace ExpressVoitures.Controllers
         }
 
         public async Task<IActionResult> Index(int modelID)
-        {
-            SettingListViewModel viewModel = new SettingListViewModel();
-            Model? modelParent = await GetModelAsync(modelID);
+        {            
+            Model? modelParent = await LoadModelWithBrandAsync(modelID);
             if (modelParent is not null)
-            {                
+            {
+                Brand? brandParent = await LoadBrandAsync(modelParent.BrandID);
+                var viewModel = new SettingListViewModel() { ParentID = modelParent.ModelID, ParentName = modelParent.ModelName, GrandParentID = brandParent?.BrandID, GrandParentName = brandParent?.BrandName };
                 IEnumerable<Trim> trims = await _trimService.GetByModelIDAsync(modelID);
-                viewModel = new SettingListViewModel() { ParentID = modelParent.ModelID, ParentName = modelParent.ModelName };
                 foreach (var trim in trims)
                 {
-                    viewModel.Settings.Add(MapToSettingViewModel(trim));
+                    viewModel.SettingItems.Add(new SettingListViewModel.SettingItem() { Id = trim.TrimID, Name = trim.TrimName });
                 }
-                await LoadBrandContextAsync(modelParent.BrandID);
                 return View(viewModel);
             }
             return RedirectToAction("Index", "Brand");
@@ -51,11 +50,14 @@ namespace ExpressVoitures.Controllers
         [HttpGet]
         public async Task<IActionResult> Create(int modelId)
         {
-            Model? modelParent = await GetModelAsync(modelId);
+            Model? modelParent = await LoadModelWithBrandAsync(modelId);
             if (modelParent is not null)
-            {
-                await LoadBrandContextAsync(modelParent.BrandID);
-                return View("CreateEdit", new SettingViewModel() { ParentId = modelParent.ModelID, ParentName = modelParent.ModelName, FormAction = FormAction.Create });
+            {                
+                var viewModel = MapToSettingViewModel(new Trim() { ModelID = modelId, Model = modelParent });
+                viewModel.FormAction = FormAction.Create;
+                viewModel.Parent = CreateParentsForSettingViewModel(modelParent);
+                return View("CreateEdit", viewModel);
+
             }
             return RedirectToAction("Index", "Brand");
 
@@ -78,22 +80,23 @@ namespace ExpressVoitures.Controllers
                     ModelState.AddModelError(string.Empty, ex.Message);
                 }
             }
-            viewModel.FormAction = FormAction.Create;
-
+            viewModel.FormAction = FormAction.Create;            
+            var model = await LoadModelWithBrandAsync(viewModel.ParentId??0);
+            if (model is not null)                          
+                viewModel.Parent = CreateParentsForSettingViewModel(model);
+                
             return View("CreateEdit", viewModel);
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int trimID)
         {
-            Trim? trim = await GetTrimAsync(trimID);
+            Trim? trim = await LoadTrimWithModelAndBrandAsync(trimID);
             if (trim is not null)
             {
                 SettingViewModel viewModel = MapToSettingViewModel(trim);
                 viewModel.FormAction = FormAction.Edit;
-                Model? parentModel = await GetModelAsync(trim.ModelID);
-                if(parentModel is not null)
-                    await LoadBrandContextAsync(parentModel.BrandID);
+                viewModel.Parent = CreateParentsForSettingViewModel(trim.Model);                
                 return View("CreateEdit", viewModel);
             }
 
@@ -117,19 +120,19 @@ namespace ExpressVoitures.Controllers
                 }
             }
             viewModel.FormAction = FormAction.Edit;
+            var model = await LoadModelWithBrandAsync(viewModel.ParentId ?? 0);
+            if (model is not null)
+                viewModel.Parent = CreateParentsForSettingViewModel(model);
             return View("CreateEdit", viewModel);
         }
 
         [HttpGet]
         public async Task<IActionResult> Delete(int trimID)
         {
-            Trim? trim = await GetTrimAsync(trimID);
+            Trim? trim = await LoadTrimWithModelAndBrandAsync(trimID);
             if (trim is not null)
             {
-                SettingViewModel viewModel = MapToSettingViewModel(trim);
-                Model? parentModel = await GetModelAsync(trim.ModelID);
-                if (parentModel is not null)
-                    await LoadBrandContextAsync(parentModel.BrandID);
+                SettingViewModel viewModel = MapToSettingViewModel(trim);                
                 return View(viewModel);
             }
             return RedirectToAction("Index", "Brand");
@@ -140,9 +143,9 @@ namespace ExpressVoitures.Controllers
         public async Task<IActionResult> DeleteConfirmed(int trimID)
         {
             bool? isDeleted = null;
-            string trimName = string.Empty;
+            string trimName;
             int parentModelId;
-            Trim? trim = await GetTrimAsync(trimID);
+            Trim? trim = await LoadTrimWithModelAndBrandAsync(trimID);
             if (trim is not null)
             {
                 trimName = trim.TrimName;
@@ -174,13 +177,17 @@ namespace ExpressVoitures.Controllers
         #region private methods
         private SettingViewModel MapToSettingViewModel(Trim trim)
         {
-            return new SettingViewModel()
-            {
-                Id = trim.TrimID,
-                Name = trim.TrimName,
-                ParentId = trim.ModelID,
-                ParentName = trim.Model?.ModelName
-            };
+            var viewModel = new SettingViewModel() { Id = trim.TrimID, Name = trim.TrimName, ParentId=trim.ModelID };
+            viewModel.Parent = CreateParentsForSettingViewModel(trim.Model);            
+            return viewModel;           
+        }
+
+        private SettingViewModel CreateParentsForSettingViewModel(Model modelWithBrand)
+        {
+            var parent = new SettingViewModel() { Id = modelWithBrand.ModelID, Name = modelWithBrand.ModelName, ParentId = modelWithBrand.BrandID };
+            parent.SetParent(modelWithBrand.BrandID, modelWithBrand.Brand.BrandName);
+            return parent;
+
         }
 
         private Trim MapToSettingViewModel(SettingViewModel viewModel)
@@ -194,22 +201,12 @@ namespace ExpressVoitures.Controllers
 
         }
 
-        private async Task<Model?> GetModelAsync(int modelId)
-        {
-            Model? model = await _modelService.GetByModelIDAsync(modelId);
-            if (model is null)
-            {
-                TempData["Error"] = $"Le modèle d'identifiant {modelId} n'a pas été trouvé en base!";
-            }
-            return model;
-        }
-
-        private async Task<Trim?> GetTrimAsync(int trimId)
+        private async Task<Trim?> LoadTrimWithModelAndBrandAsync(int trimId)
         {
             Trim? trim = await _trimService.GetByTrimIDAsync(trimId);
             if (trim is not null)
             {
-                Model? model = await GetModelAsync(trim.ModelID);
+                Model? model = await LoadModelWithBrandAsync(trim.ModelID);
                 if (model is not null)
                     trim.Model = model;
             }
@@ -220,15 +217,29 @@ namespace ExpressVoitures.Controllers
             return trim;
         }
 
-        private async Task<Brand?> LoadBrandContextAsync(int brandId)
+        private async Task<Model?> LoadModelWithBrandAsync(int modelId)
+        {
+            Model? model = await _modelService.GetByModelIDAsync(modelId);
+            if (model is not null)
+            {
+                Brand? brand = await LoadBrandAsync(model.BrandID);
+                if (brand is not null)
+                    model.Brand = brand;
+            }
+            else
+            {
+                TempData["Error"] = $"Le modèle d'identifiant {modelId} n'a pas été trouvée en base!";
+            }
+            return model;
+        }
+
+        private async Task<Brand?> LoadBrandAsync(int brandId)
         {
             Brand? brand = await _brandService.GetByBrandIDAsync(brandId);
             if (brand is null)
             {
                 TempData["Error"] = $"La marque d'identifiant {brandId} n'a pas été trouvée en base!";
-            }
-            ViewBag.BrandId = brand?.BrandID;
-            ViewBag.BrandName = brand?.BrandName;
+            }            
             return brand;
         }
         #endregion

@@ -28,15 +28,15 @@ namespace ExpressVoitures.Controllers
 
         public async Task<IActionResult> Index(int brandID)
         {
-            SettingListViewModel viewModel = new SettingListViewModel();
             Brand? brandParent = await GetBrandAsync(brandID);
             if(brandParent is not null)            
             {
                 IEnumerable<Model> models = await _modelService.GetByBrandIDAsync(brandID);
-                viewModel = new SettingListViewModel() { ParentID = brandParent.BrandID, ParentName = brandParent.BrandName};
+                var viewModel = new SettingListViewModel() { ParentID = brandParent.BrandID, ParentName = brandParent.BrandName};
                 foreach (var model in models)
                 {
-                    viewModel.Settings.Add(MapToSettingViewModel(model));
+                    viewModel.SettingItems.Add(new SettingListViewModel.SettingItem() { Id = model.ModelID, Name = model.ModelName });
+
                 }
                 return View(viewModel);
             }
@@ -49,7 +49,9 @@ namespace ExpressVoitures.Controllers
             Brand? brandParent = await GetBrandAsync(brandId);
             if (brandParent is not null)
             {
-                return View("CreateEdit", new SettingViewModel() { ParentId = brandParent.BrandID, ParentName = brandParent.BrandName, FormAction = FormAction.Create });
+                var viewModel = new SettingViewModel() {ParentId=brandId, FormAction = FormAction.Create };
+                viewModel.SetParent(brandParent.BrandID, brandParent.BrandName);
+                return View("CreateEdit", viewModel);
             }
             return RedirectToAction("Index", "Brand");
             
@@ -73,6 +75,10 @@ namespace ExpressVoitures.Controllers
                 }
             }
             viewModel.FormAction = FormAction.Create;
+            Brand? parentBrand = await GetBrandAsync(viewModel.ParentId ?? 0);
+            if (parentBrand is not null)
+                viewModel.SetParent(parentBrand.BrandID, parentBrand.BrandName);
+
             return View("CreateEdit", viewModel);
         }
 
@@ -107,6 +113,10 @@ namespace ExpressVoitures.Controllers
                 }
             }
             viewModel.FormAction = FormAction.Edit;
+            Brand? parentBrand = await GetBrandAsync(viewModel.ParentId ?? 0);
+            if (parentBrand is not null)
+                viewModel.SetParent(parentBrand.BrandID, parentBrand.BrandName);
+
             return View("CreateEdit", viewModel);
         }
 
@@ -127,7 +137,7 @@ namespace ExpressVoitures.Controllers
         public async Task<IActionResult> DeleteConfirmed(int modelID)
         {
             bool? isDeleted = null;
-            string modelName = string.Empty;
+            string modelName;
             Model? model = await GetModelAsync(modelID);            
             if (model is not null)
             {
@@ -158,13 +168,9 @@ namespace ExpressVoitures.Controllers
         #region private methods
         private SettingViewModel MapToSettingViewModel(Model model)
         {
-            return new SettingViewModel()
-            {
-                Id = model.ModelID,
-                Name = model.ModelName,
-                ParentId = model.BrandID,
-                ParentName = model.Brand?.BrandName
-            };
+            var viewModel = new SettingViewModel() {Id = model.ModelID, Name = model.ModelName, ParentId = model.BrandID};
+            viewModel.SetParent(model.BrandID, model.Brand.BrandName);
+            return viewModel;
         }
 
         private Model MapToSettingViewModel(SettingViewModel viewModel)

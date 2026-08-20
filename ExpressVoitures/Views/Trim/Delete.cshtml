@@ -13,13 +13,13 @@
     <dl>
         <dt>Marque</dt>
         <dd>
-            @ViewBag.BrandName
+            @Model.Parent?.Parent?.Name
         </dd>
     </dl>
     <dl>
         <dt>Modèle</dt>
         <dd>
-            @Html.DisplayFor(model => model.ParentName)
+            @Model.Parent?.Name
         </dd>
     </dl>
     <dl>

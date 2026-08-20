@@ -4,7 +4,7 @@
     ViewData["Title"] = $"Liste des finitions";
 }
 
-<h1><strong>@ViewBag.BrandName @Model.ParentName</strong> - @ViewData["Title"]</h1>
+<h1><strong>@Model.GrandParentName @Model.ParentName</strong> - @ViewData["Title"]</h1>
 <div class="btn-container">
     <a asp-action="Create" asp-route-modelId="@Model.ParentID" class="btn btn-primary a-create-class">+ Ajouter une finition</a>
 </div>
@@ -23,7 +23,7 @@
     </div>
 }
 <div>
-    <a asp-action="Index" asp-controller="Model" asp-route-brandID="@ViewBag.BrandId" class="a-back-class">Retour à la liste des modèles @ViewBag.BrandName</a>
+    <a asp-action="Index" asp-controller="Model" asp-route-brandID="@Model.GrandParentID" class="a-back-class">Retour à la liste des modèles @Model.GrandParentName</a>
 </div>
 
 <table class="table">
@@ -35,7 +35,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model.Settings)
+        @foreach (var item in Model.SettingItems)
         {
             <tr>
                 <td>

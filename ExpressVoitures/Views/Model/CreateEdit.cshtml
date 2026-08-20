@@ -16,7 +16,7 @@
     }
 }
 
-<h1><strong>@Model.ParentName</strong> - @ViewData["Title"]</h1>
+<h1><strong>@Model.Parent?.Name</strong> - @ViewData["Title"]</h1>
 <h2>Tous les champs sont obligatoires</h2>
 
 <form asp-action="@formAction" method="post">
@@ -29,8 +29,7 @@
 
     <div class="form-group-btn">
         <input hidden asp-for="Id" />
-        <input hidden asp-for="ParentId" />
-        <input hidden asp-for="ParentName" />        
+        <input hidden asp-for="ParentId" />        
         <a asp-action="Index" asp-controller="Model" asp-route-brandID="@Model.ParentId" class="btn btn-secondary">Annuler</a>
         <input type="submit" value="@buttonText" class="btn btn-primary" />
     </div>
