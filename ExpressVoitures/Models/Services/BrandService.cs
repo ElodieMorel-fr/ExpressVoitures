@@ -32,7 +32,7 @@ namespace ExpressVoitures.Models.Services
             if(brand.BrandName.ToUpper() != brandToUpdate.BrandName.ToUpper())
             {
                 if (await _unitOfWork.BrandRepository.ExistsByNameAsync(brand.BrandName))
-                    throw new InvalidOperationException($"Impossible de renommer '{brandToUpdate.BrandName}' en '{brand.BrandName}' car la marque existe déjà");
+                    throw new InvalidOperationException($"Impossible de renommer '{brandToUpdate.BrandName}' en '{brand.BrandName}' car la marque '{brand.BrandName}' existe déjà!");
             }
 
             brandToUpdate.BrandName = brand.BrandName;

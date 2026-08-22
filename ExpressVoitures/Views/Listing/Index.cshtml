@@ -8,7 +8,7 @@
 @if (User.IsInRole("Administrateur"))
 {
     <div class="btn-container">
-        <a asp-action="Create" asp-controller="Vehicle" class="btn btn-primary a-create-class">+ Ajouter une voiture</a>
+        <a asp-action="Create" asp-controller="Vehicle" class="btn btn-primary a-create-class" role="button">+ Ajouter une voiture</a>
     </div>
 }
 
@@ -30,7 +30,7 @@
         <div class="listing-item-container">            
             <div class="photo-container">
                 <a asp-action="Details" asp-route-vehicleFileID="@item.VehicleFileID" title="Détails de la voiture">
-                    <img src="@item.PhotoUrl" />
+                    <img src="@item.PhotoUrl" alt="Photo illustrant la voiture en vente">
                 </a>                
             </div>
             <div class="vehicle-description-container">

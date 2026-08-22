@@ -67,7 +67,7 @@ namespace ExpressVoitures.Models.Services
                 if (trim.ModelID > 0)
                 {
                     if (await _unitOfWork.TrimRepository.ExistsByNameForModelAsync(trim.TrimName, trim.ModelID))
-                        throw new InvalidOperationException($"La finition {trim.TrimName} existe déjà pour le modèle {trim.Model?.ModelName} de la marque {trim.Model?.Brand?.BrandName}");
+                        throw new InvalidOperationException($"Cette finition existe déjà!");
                 }
 
             }
@@ -101,15 +101,15 @@ namespace ExpressVoitures.Models.Services
             {
                 existingModel = await _unitOfWork.ModelRepository.GetByIDAsync(trim.ModelID);
                 if (existingModel == null)
-                    throw new InvalidOperationException($"Impossible de modifier la finition {trim.TrimName} car le modèle associé n'a pas été trouvée en base (identifiant du model {trim.ModelID}) !");                
+                    throw new InvalidOperationException($"Impossible de modifier la finition {trim.TrimName} car le modèle associé n'a pas été trouvé en base (identifiant du model {trim.ModelID}) !");                
 
             }
 
             //Si le nom de la finition a évolué, on vérifie que ce nouveau nom de finition n'existe pas déjà pour le modèle
             if (existingTrim.TrimName != trim.TrimName)
             {
-                if (await _unitOfWork.TrimRepository.ExistsByNameForModelAsync(trim.TrimName, trim.ModelID))
-                    throw new InvalidOperationException($"La finition {trim.TrimName} existe déjà pour le modèle d'identifiant {trim.ModelID}!");
+                if (await _unitOfWork.TrimRepository.ExistsByNameForModelAsync(trim.TrimName, trim.ModelID))                    
+                    throw new InvalidOperationException($"Impossible de renommer '{existingTrim.TrimName}' en '{trim.TrimName}' car la finition '{trim.TrimName}' existe déjà!");
 
             }
 

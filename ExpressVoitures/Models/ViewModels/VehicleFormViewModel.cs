@@ -89,6 +89,8 @@ namespace ExpressVoitures.Models.ViewModels
 
         #region Gestion de la Marque
 
+        [Required(ErrorMessage = "Marque obligatoire")]
+        [Range(1, int.MaxValue, ErrorMessage = "Marque obligatoire")]
         [Display(Name = "Marque*")]
         public int? SelectedBrandID { get; set; }
 
@@ -98,6 +100,8 @@ namespace ExpressVoitures.Models.ViewModels
         #endregion
 
         #region Gestion du modèle
+        [Required(ErrorMessage = "Modèle obligatoire")]
+        [Range(1, int.MaxValue, ErrorMessage = "Modèle obligatoire")]
         [Display(Name = "Modèle*")]
         public int? SelectedModelID { get; set; }
         public List<SelectListItem> Models { get; set; }

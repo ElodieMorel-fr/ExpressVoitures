@@ -20,10 +20,10 @@ namespace ExpressVoitures.Controllers
         public async Task<IActionResult> Index()
         {
             IEnumerable<Brand> brands = await _brandService.GetAllAsync();
-            SettingListViewModel viewModel = new SettingListViewModel();            
+            var viewModel = new SettingListViewModel();            
             foreach (var brand in brands)
             {
-                viewModel.Settings.Add(MapToSettingViewModel(brand));
+                viewModel.SettingItems.Add(new SettingListViewModel.SettingItem() { Id = brand.BrandID, Name = brand.BrandName });
             }
 
             return View(viewModel);

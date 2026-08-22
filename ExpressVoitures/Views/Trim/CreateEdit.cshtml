@@ -16,11 +16,8 @@
     }
 }
 
-<h1><strong>@ViewBag.BrandName @Model.ParentName</strong> - @ViewData["Title"]</h1>
+<h1><strong>@Model.Parent?.Parent?.Name @Model.Parent?.Name</strong> - @ViewData["Title"]</h1>
 <h2>Tous les champs sont obligatoires</h2>
-<div>
-    <a asp-action="Index" asp-route-modelID="@Model.ParentId" class="a-back-class">Retour</a>
-</div>
 
 <form asp-action="@formAction" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -30,10 +27,10 @@
         <span asp-validation-for="Name" class="text-danger"></span>
     </div>
 
-    <div class="form-group">
+    <div class="form-group-btn">
         <input hidden asp-for="Id" />
-        <input hidden asp-for="ParentId" />
-        <input hidden asp-for="ParentName" />
+        <input hidden asp-for="ParentId" />        
+        <a asp-action="Index" asp-route-modelID="@Model.ParentId" class="btn btn-secondary" role="button">Annuler</a>
         <input type="submit" value="@buttonText" class="btn btn-primary" />
     </div>
 </form>

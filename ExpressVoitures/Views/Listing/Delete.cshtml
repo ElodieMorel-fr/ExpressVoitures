@@ -9,7 +9,7 @@
 <form asp-action="DeleteConfirmed" method="post">
     <div class="listing-item-container">
         <div class="photo-container">
-            <img src="@Model.PhotoUrl" />
+            <img src="@Model.PhotoUrl" alt="Photo illustrant l'annonce que vous aller supprimer" />
         </div>
         <div class="vehicle-description-container">              
             <p><strong>@Model.SalePrice</strong></p>
@@ -25,7 +25,7 @@
     <div class="form-group-btn">
         <input type="hidden" asp-for="VehicleFileID" />
         <input type="hidden" asp-for="ReturnController" />
-        <a asp-action="Index" asp-controller="@Model.ReturnController" class="btn btn-secondary">Annuler</a>
+        <a asp-action="Index" asp-controller="@Model.ReturnController" class="btn btn-secondary" role="button">Annuler</a>
         <input type="submit" value="Supprimer" class="btn btn-danger" />
     </div>
         

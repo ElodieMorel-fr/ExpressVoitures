@@ -13,13 +13,13 @@
     <dl>
         <dt>Marque</dt>
         <dd>
-            @ViewBag.BrandName
+            @Model.Parent?.Parent?.Name
         </dd>
     </dl>
     <dl>
         <dt>Modèle</dt>
         <dd>
-            @Html.DisplayFor(model => model.ParentName)
+            @Model.Parent?.Name
         </dd>
     </dl>
     <dl>
@@ -31,7 +31,7 @@
         </dd>
     </dl>
     <div class="form-group-btn">
-        <a asp-action="Index" asp-route-modelID="@Model.ParentId" class="btn btn-secondary">Annuler</a>        
+        <a asp-action="Index" asp-route-modelID="@Model.ParentId" class="btn btn-secondary" role="button">Annuler</a>
         <input type="submit" value="Supprimer" class="btn btn-danger" />
     </div>    
 </form>

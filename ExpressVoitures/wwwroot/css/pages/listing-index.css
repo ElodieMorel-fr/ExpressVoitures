@@ -1,6 +1,6 @@
 ﻿/*Gestion des conteneurs*/
 .listings-container {
-    --img-width: 25.688rem;    
+    --img-width: 25.688rem;
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -44,12 +44,26 @@ img {
     box-shadow: none;
 }
 
+/*Focus et survol du champs image cliquable */
+a:focus:has(img) {
+    outline: none;
+}
+a:focus img, a img:hover {
+    box-shadow: var(--focus-shadow);
+}
+
+
 /* ===== RESPONSIVE ===== */
+@media (max-width: 1400px) {
+    .listings-container {
+        justify-content: center;
+    }
+}
 
 /* Tablette + ordinateur portable : on réduit un peu l'image et le décalage du bouton */
 @media (max-width: 992px) {
     .listings-container {
-        --img-width: 20rem;        
+        --img-width: 20rem;            
     }
 
     img {
@@ -61,12 +75,12 @@ img {
 @media (max-width: 640px) {
     .listings-container {
         --img-width: 100%;
-        margin-top: 1.5rem;
+        margin-top: 1.5rem;            
     }
 
     img {
         width: 100%;
         height: auto;
         aspect-ratio: 25.688 / 19.75;
-    }    
+    }
 }

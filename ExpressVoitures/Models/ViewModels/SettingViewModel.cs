@@ -13,8 +13,14 @@ namespace ExpressVoitures.Models.ViewModels
 
         public int? ParentId { get; init; }
 
-        public string? ParentName { get; init; }
+        public SettingViewModel? Parent { get; set; }
 
         public FormAction? FormAction { get; set; }
+
+        public void SetParent(int id, string name, int? parentId = null)
+        {
+            Parent = new SettingViewModel() { Id = id, Name = name, ParentId = parentId };            
+
+        }
     }
 }
