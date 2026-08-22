@@ -37,7 +37,7 @@ namespace ExpressVoitures.Models.Services
 
                 //On vérifie que le modèle n'existe pas déjà en base pour la marque
                 if (await _unitOfWork.ModelRepository.ExistsByNameForBrandAsync(model.ModelName, brand.BrandID))
-                    throw new InvalidOperationException($"Le modèle {model.ModelName} existe déjà pour {model.Brand.BrandName}!");
+                    throw new InvalidOperationException($"Ce modèle existe déjà!");
             }
 
             //Insertion du modèle en base
@@ -62,7 +62,8 @@ namespace ExpressVoitures.Models.Services
             if (model.ModelName.ToUpper() != existingModel.ModelName.ToUpper() || model.BrandID != existingModel.BrandID)
             {
                 if (await _unitOfWork.ModelRepository.ExistsByNameForBrandAsync(model.ModelName, model.BrandID))
-                    throw new InvalidOperationException($"Le nom du modèle {model.ModelName} existe déjà pour la marque {model.Brand?.BrandName}");
+                    throw new InvalidOperationException($"Impossible de renommer '{existingModel.ModelName}' en '{model.ModelName}' car le modèle '{model.ModelName}' existe déjà!");
+                
             }
             existingModel.ModelName = model.ModelName;
             existingModel.BrandID = model.BrandID;            
