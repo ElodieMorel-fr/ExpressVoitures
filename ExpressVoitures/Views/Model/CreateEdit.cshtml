@@ -30,7 +30,7 @@
     <div class="form-group-btn">
         <input hidden asp-for="Id" />
         <input hidden asp-for="ParentId" />        
-        <a asp-action="Index" asp-controller="Model" asp-route-brandID="@Model.ParentId" class="btn btn-secondary">Annuler</a>
+        <a asp-action="Index" asp-controller="Model" asp-route-brandID="@Model.ParentId" class="btn btn-secondary" role="button">Annuler</a>
         <input type="submit" value="@buttonText" class="btn btn-primary" />
     </div>
 </form>

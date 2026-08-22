@@ -6,7 +6,7 @@
 
 <h1><strong>@Model.ParentName</strong> - @ViewData["Title"]</h1>
 <div class="btn-container">
-    <a asp-action="Create" asp-route-brandId="@Model.ParentID" class="btn btn-primary a-create-class">+ Ajouter un model</a>
+    <a asp-action="Create" asp-route-brandId="@Model.ParentID" class="btn btn-primary a-create-class" role="button">+ Ajouter un model</a>
 </div>
 
 @if (TempData["Success"] != null)

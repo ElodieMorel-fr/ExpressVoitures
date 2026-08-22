@@ -51,7 +51,7 @@
         <div class="form-control">
             <img id="photoPreview" src="@Model.PhotoUrl" alt="Photo illustrant la voiture en vente" />
             <div class="file-upload-container">
-                <label asp-for="PhotoFile" class="btn btn-outline-light">+</label>
+                <label asp-for="PhotoFile" class="btn btn-outline-light" role="button">+</label>
                 <label asp-for="PhotoFile" class="control-label light-color">Ajouter une image</label>
                 <input asp-for="PhotoFile" type="file" accept="image/*" class="form-control" id="PhotoFile" autofocus/>
             </div>                        
@@ -75,7 +75,7 @@
         <input hidden asp-for="PhotoUrl" />
         <input hidden asp-for="FormAction"/>
         <input hidden asp-for="ReturnController" />
-        <a asp-action="Index" asp-controller="@Model.ReturnController" class="btn btn-secondary">Annuler</a>
+        <a asp-action="Index" asp-controller="@Model.ReturnController" class="btn btn-secondary" role="button">Annuler</a>
         <input type="submit" value="@buttonText" class="btn btn-primary" />
     </div>
 </form>

@@ -9,7 +9,7 @@
 <form asp-action="DeleteConfirmed">
     @await Html.PartialAsync("_DetailsPartial", Model)
     <div class="form-group-btn">
-        <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+        <a asp-action="Index" class="btn btn-secondary" role="button">Annuler</a>
         <input type="hidden" asp-for="VINCode" />
         <input type="submit" value="Supprimer" class="btn btn-danger" />
     </div>
