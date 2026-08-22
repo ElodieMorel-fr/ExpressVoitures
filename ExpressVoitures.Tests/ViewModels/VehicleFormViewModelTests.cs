@@ -218,6 +218,8 @@ namespace ExpressVoitures.Tests.ViewModels
             {
                 VINCode = "VF123456789876543",
                 Year = DateTime.Now.Year,
+                SelectedBrandID=1,
+                SelectedModelID=1,
                 SelectedTrimID = 1,
                 PurchaseDate = new DateOnly(2026, 3, 15),
                 PurchasePrice = "5600"
