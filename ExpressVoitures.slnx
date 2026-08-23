@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Project Path="ExpressVoitures.Tests/ExpressVoitures.Tests.csproj" Id="c6dd9cd4-7759-46b4-855d-1d03fb5e37ff" />
   <Project Path="ExpressVoitures/ExpressVoitures.csproj" />
 </Solution>
