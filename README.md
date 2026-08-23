@@ -25,13 +25,13 @@ L'utilisateur suivant permet d'accéder à l'administration du site.
 - **Email :** jacques@email.fr  
 - **Mot de passe :** EV2026@Jacques   
 
-Cet utilisateur a été créé uniquement pour tester le prototype!
+Cet utilisateur a été créé uniquement pour tester le prototype!  
 L'administration des utilisateurs n'a pas été prévue : seules la connexion et la déconnexion sont possibles.
 
 
 ## Authentification
 Un utilisateur **non connecté** peut uniquement consulter la liste des annonces, ainsi que le détail de chacune d'elles en cliquant sur la photo.  
-Tout le reste du site nécessite une authentification avec un **utilisateur** possédant le rôle d'**administrateur**.
+Tout le reste du site nécessite une authentification avec un **utilisateur** possédant le rôle **administrateur**.
 
 
 ## Modèle Conceptuel de Données (MCD)
@@ -49,6 +49,6 @@ Tout le reste du site nécessite une authentification avec un **utilisateur** po
 
 
 ## Auteur & Développeur
-Elodie MOREL
+Elodie MOREL  
 Projet réalisé dans le cadre de la formation OpenClassrooms **Développeur d'application back-end .NET**  
 Projet n°5
