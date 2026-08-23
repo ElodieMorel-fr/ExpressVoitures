@@ -34,6 +34,11 @@ Un utilisateur **non connecté** peut uniquement consulter la liste des annonces
 Tout le reste du site nécessite une authentification avec un **utilisateur** possédant le rôle d'**administrateur**.
 
 
+## Modèle Conceptuel de Données (MCD)
+- Le [MCD métier](docs/MCD_Metier.pdf) est en français et utilise un vocabulaire accessible au client, non technique.
+- Le [MCD technique](docs/MCD_Technique.pdf) a servi de base à la création du modèle de données et à la génération des migrations Entity Framework.
+
+
 ## Architecture
 - **Projet application** : ASP.NET Core Web App (Model-View-Controller)
 - **Projet de test** : xUnit Test Project
